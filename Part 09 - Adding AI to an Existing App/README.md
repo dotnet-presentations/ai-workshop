@@ -97,21 +97,17 @@ Keyword search is still the right tool when a shopper knows the product name. Yo
 ```bash
 cd Products
 dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Extensions.AI
-dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.Extensions.AI --version 10.11.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
 dotnet add package Microsoft.SemanticKernel.Connectors.SqliteVec --prerelease
 ```
 
-The AI package commands use the latest compatible releases. Leave the
-project's explicit `SQLitePCLRaw.bundle_e_sqlite3` and `Microsoft.OpenApi`
-references in place; they are documented security and compatibility overrides,
-not AI package choices.
+The `Microsoft.Extensions.AI` versions match the .NET 10 workshop snapshot.
+Leave the project's `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 and `Microsoft.OpenApi`
+2.13.1 references in place. They address security and compatibility requirements
+unrelated to the AI features.
 
 `SqliteVec` gives you a vector store in a local file. No container, no service to run.
-
-> The project already pins `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 and `Microsoft.OpenApi` 2.12.2. Both are there to pull transitive dependencies above versions with open advisories, and neither has anything to do with AI. Leave them alone.
-
-<!-- -->
 
 > **Why SQLite here, and what you would use at work**
 >
@@ -392,8 +388,8 @@ Add the packages:
 ```bash
 cd Store
 dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Extensions.AI
-dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.Extensions.AI --version 10.11.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
 ```
 
 Create `Store/Ai/ProductDiscovery.cs`:

@@ -79,7 +79,7 @@ The framework's job is to own the loop between the model and the tools so you do
 [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/agent-framework-overview) adds one primary abstraction on top of what you already have: `AIAgent`. For example, your provider setup from Part 2 works exactly as it is; you just add one package:
 
 ```bash
-dotnet add package Microsoft.Agents.AI
+dotnet add package Microsoft.Agents.AI --version 1.28.0
 ```
 
 The following snippets show the shape of the API. You will write a complete working app in the hands-on section below.
@@ -152,7 +152,7 @@ In Part 5 the consumer happened to be GitHub Copilot. Here the consumer is your 
 Install the client-only MCP package:
 
 ```bash
-dotnet add package ModelContextProtocol.Core --version 2.2.0
+dotnet add package ModelContextProtocol.Core --version 2.4.1
 ```
 
 ```csharp
@@ -198,18 +198,16 @@ Time to write code. You will create a standalone console app that uses `AIAgent`
 ```bash
 mkdir AgentApp && cd AgentApp
 dotnet new console
-dotnet add package Microsoft.Extensions.AI
-dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.Extensions.AI --version 10.11.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
 dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Agents.AI
-dotnet add package Microsoft.Extensions.Configuration.UserSecrets
+dotnet add package Microsoft.Agents.AI --version 1.28.0
+dotnet add package Microsoft.Extensions.Configuration.UserSecrets --version 10.0.15
 dotnet user-secrets init
 ```
 
-These commands intentionally use the latest compatible AI and Agent Framework
-packages. The committed snapshot records the versions validated with this
-workshop; if you try the optional MCP client excerpt above, keep its explicit
-`ModelContextProtocol.Core` package version.
+The versions shown match the .NET 10 workshop snapshot. If you try the optional
+MCP client excerpt, use the `ModelContextProtocol.Core` version shown above.
 
 #### Option B: Visual Studio 2026
 
@@ -219,11 +217,11 @@ workshop; if you try the optional MCP client excerpt above, keep its explicit
 1. Open **Tools > NuGet Package Manager > Package Manager Console** and run:
 
    ```powershell
-   Install-Package Microsoft.Extensions.AI
-   Install-Package Microsoft.Extensions.AI.OpenAI
+   Install-Package Microsoft.Extensions.AI -Version 10.11.1
+   Install-Package Microsoft.Extensions.AI.OpenAI -Version 10.11.1
    Install-Package Azure.AI.OpenAI
-   Install-Package Microsoft.Agents.AI
-   Install-Package Microsoft.Extensions.Configuration.UserSecrets
+   Install-Package Microsoft.Agents.AI -Version 1.28.0
+   Install-Package Microsoft.Extensions.Configuration.UserSecrets -Version 10.0.15
    ```
 
 1. Right-click the project and select **Manage User Secrets**. Visual Studio adds

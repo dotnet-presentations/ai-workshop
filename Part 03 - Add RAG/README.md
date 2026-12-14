@@ -378,16 +378,16 @@ and move toward something you would be more likely to keep in a real app.
 ```bash
 dotnet add package Microsoft.Extensions.DataIngestion --prerelease
 dotnet add package Microsoft.Extensions.DataIngestion.Markdig --prerelease
-dotnet add package Microsoft.Extensions.Logging.Console
-dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase
+dotnet add package Microsoft.Extensions.Logging.Console --version 10.0.15
+dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase --version 2.0.1
 dotnet add package Microsoft.SemanticKernel.Connectors.SqliteVec --prerelease
 dotnet add package Microsoft.Bcl.Memory --version 10.0.12
 dotnet add package SQLitePCLRaw.bundle_e_sqlite3 --version 3.0.5
 ```
 
-The AI and MEDI commands use the latest compatible releases. Keep the explicit
-versions for `Microsoft.Bcl.Memory` and `SQLitePCLRaw.bundle_e_sqlite3`: they
-are security overrides required by the validated vector-store dependency graph.
+Use the versions shown for logging and the tokenizer to match the checkpoint.
+Keep the `Microsoft.Bcl.Memory` and `SQLitePCLRaw.bundle_e_sqlite3` versions:
+they are security overrides for the vector-store dependency graph.
 
 #### Option B: Add packages in Visual Studio 2026
 
@@ -397,8 +397,8 @@ are security overrides required by the validated vector-store dependency graph.
 1. Search for and install:
    - `Microsoft.Extensions.DataIngestion`
    - `Microsoft.Extensions.DataIngestion.Markdig`
-   - `Microsoft.Extensions.Logging.Console`
-   - `Microsoft.ML.Tokenizers.Data.O200kBase`
+   - `Microsoft.Extensions.Logging.Console` 10.0.15
+   - `Microsoft.ML.Tokenizers.Data.O200kBase` 2.0.1
    - `Microsoft.SemanticKernel.Connectors.SqliteVec`
 1. Search for `Microsoft.Bcl.Memory`, select version `10.0.12`, and install it.
 1. Search for `SQLitePCLRaw.bundle_e_sqlite3`, select version `3.0.5`, and
@@ -415,8 +415,8 @@ console app is the **Default project**, and run:
 ```powershell
 Install-Package Microsoft.Extensions.DataIngestion -IncludePrerelease
 Install-Package Microsoft.Extensions.DataIngestion.Markdig -IncludePrerelease
-Install-Package Microsoft.Extensions.Logging.Console
-Install-Package Microsoft.ML.Tokenizers.Data.O200kBase
+Install-Package Microsoft.Extensions.Logging.Console -Version 10.0.15
+Install-Package Microsoft.ML.Tokenizers.Data.O200kBase -Version 2.0.1
 Install-Package Microsoft.SemanticKernel.Connectors.SqliteVec -IncludePrerelease
 Install-Package Microsoft.Bcl.Memory -Version 10.0.12
 Install-Package SQLitePCLRaw.bundle_e_sqlite3 -Version 3.0.5

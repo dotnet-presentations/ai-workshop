@@ -54,17 +54,15 @@ cd ChatApp
 ### Option A: Add packages from the command line
 
 ```bash
-dotnet add package Microsoft.Extensions.AI
-dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.Extensions.AI --version 10.11.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
 dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Extensions.Configuration.UserSecrets
-dotnet add package Microsoft.Extensions.Logging.Console
+dotnet add package Microsoft.Extensions.Configuration.UserSecrets --version 10.0.15
+dotnet add package Microsoft.Extensions.Logging.Console --version 10.0.15
 ```
 
-These commands intentionally use the latest compatible package versions. The
-committed snapshot records the versions that were validated for this workshop;
-do not add older version pins unless the lab calls for an explicit
-compatibility or security override.
+Use the versions shown for the `Microsoft.Extensions.*` packages so your .NET 10
+app matches the workshop snapshot.
 
 ### Option B: Add packages in Visual Studio 2026
 
@@ -72,11 +70,11 @@ compatibility or security override.
    **Manage NuGet Packages**.
 1. Select the **Browse** tab.
 1. Search for and install each package:
-   - `Microsoft.Extensions.AI`
-   - `Microsoft.Extensions.AI.OpenAI`
+   - `Microsoft.Extensions.AI` 10.11.1
+   - `Microsoft.Extensions.AI.OpenAI` 10.11.1
    - `Azure.AI.OpenAI`
-   - `Microsoft.Extensions.Configuration.UserSecrets`
-   - `Microsoft.Extensions.Logging.Console`
+   - `Microsoft.Extensions.Configuration.UserSecrets` 10.0.15
+   - `Microsoft.Extensions.Logging.Console` 10.0.15
 1. Accept any license prompts, then select **Build > Build Solution**.
 
 If you prefer the Package Manager Console inside Visual Studio, open
@@ -84,11 +82,11 @@ If you prefer the Package Manager Console inside Visual Studio, open
 `ChatApp` is the **Default project**, and run:
 
 ```powershell
-Install-Package Microsoft.Extensions.AI
-Install-Package Microsoft.Extensions.AI.OpenAI
+Install-Package Microsoft.Extensions.AI -Version 10.11.1
+Install-Package Microsoft.Extensions.AI.OpenAI -Version 10.11.1
 Install-Package Azure.AI.OpenAI
-Install-Package Microsoft.Extensions.Configuration.UserSecrets
-Install-Package Microsoft.Extensions.Logging.Console
+Install-Package Microsoft.Extensions.Configuration.UserSecrets -Version 10.0.15
+Install-Package Microsoft.Extensions.Logging.Console -Version 10.0.15
 ```
 
 | Package | Why |

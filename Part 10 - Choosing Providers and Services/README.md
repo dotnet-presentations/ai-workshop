@@ -36,12 +36,12 @@ dotnet new aichatweb --provider azureopenai --vector-store azureaisearch --aspir
 ```
 
 If you scaffold this variant, follow Part 4 Steps 2.1-2.3. Pin the generated
-Azure AI Search packages to the workshop's Aspire 13.4.6 baseline:
+Azure AI Search packages to the versions used by the deployment snapshot:
 
 ```bash
 dotnet add GenAiLab.AppHost package Aspire.Hosting.Azure.Search --version 13.4.6
 dotnet add GenAiLab.Web package Aspire.Azure.Search.Documents --version 13.4.6
-dotnet add GenAiLab.Web package CommunityToolkit.VectorData.AzureAISearch --version 1.0.0
+dotnet add GenAiLab.Web package CommunityToolkit.VectorData.AzureAISearch --version 1.0.1
 ```
 
 Then skip the Qdrant replacement steps below because the template has already
@@ -234,7 +234,7 @@ dotnet add GenAiLab.AppHost package Aspire.Hosting.Azure.Search --version 13.4.6
 dotnet remove GenAiLab.Web package Aspire.Qdrant.Client
 dotnet remove GenAiLab.Web package CommunityToolkit.VectorData.Qdrant
 dotnet add GenAiLab.Web package Aspire.Azure.Search.Documents --version 13.4.6
-dotnet add GenAiLab.Web package CommunityToolkit.VectorData.AzureAISearch --version 1.0.0
+dotnet add GenAiLab.Web package CommunityToolkit.VectorData.AzureAISearch --version 1.0.1
 ```
 
 ### Step 2: replace the AppHost resource

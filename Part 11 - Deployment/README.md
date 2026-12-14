@@ -187,7 +187,7 @@ var webApp = builder.AddProject<Projects.GenAiLab_Web>("aichatweb-app")
 If Azure AI Search provisioning is unavailable in your subscription, use the
 Qdrant project you completed in Part 4. If you no longer have it, scaffold it
 again with the [Part 4 command](../Part%2004%20-%20AI%20Web%20Chat%20Template/README.md#step-1-install-the-template-and-scaffold),
-complete Part 4 Steps 2.1-2.4, and confirm the external endpoint as shown above.
+complete Part 4 Steps 2.1-2.5, and confirm the external endpoint as shown above.
 Its `AddQdrant("vectordb")` resource tells `azd` to deploy Qdrant as a Container
 App alongside the web application. The remaining deployment commands are the
 same.

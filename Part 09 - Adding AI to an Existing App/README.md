@@ -72,7 +72,6 @@ group.MapGet("/search/{search}", async (string search, ProductDataContext db) =>
 ### Run it and watch keyword search fail
 
 ```bash
-cd ..
 dotnet run --project eShopLite.AppHost
 ```
 

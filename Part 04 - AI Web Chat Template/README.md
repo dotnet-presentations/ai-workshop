@@ -31,8 +31,8 @@ with production-oriented wiring for persistence and orchestration.
 The finished version of the app you are about to build lives in
 **[`Part 11 - Deployment/GenAiLab/`](../Part%2011%20-%20Deployment/GenAiLab/)**.
 
-It begins as the same solution, using the package versions emitted by the
-template. Parts 10 and 11 then prepare it for production by replacing
+It begins as the same solution, with the coordinated Aspire package updates
+below. Parts 10 and 11 then prepare it for production by replacing
 Qdrant with Azure AI Search and adding `WithExternalHttpEndpoints()` in
 `AppHost.cs`. Use it as the completed reference for the shared application code;
 the vector-store registration and packages intentionally show the later
@@ -45,8 +45,9 @@ and set `ConnectionStrings:openai` on `GenAiLab.AppHost`.
 ## Step 1: Install the template and scaffold
 
 ```bash
-dotnet new install Microsoft.Extensions.AI.Templates
+dotnet new install Microsoft.Extensions.AI.Templates@10.11.0-preview.3.26513.7
 dotnet new aichatweb --provider azureopenai --vector-store qdrant --aspire --name GenAiLab --output GenAiLab
+cd GenAiLab
 ```
 
 ### Alternative: scaffold in Visual Studio 2026
@@ -54,10 +55,10 @@ dotnet new aichatweb --provider azureopenai --vector-store qdrant --aspire --nam
 If you prefer Visual Studio instead of the CLI:
 
 > [!NOTE]
-> If **AI Chat Web App** does not appear in the **Create a new project** dialog, install the template first from a terminal:
+> Install the workshop's template version from a terminal, even if **AI Chat Web App** already appears in the **Create a new project** dialog:
 >
 > ```bash
-> dotnet new install Microsoft.Extensions.AI.Templates
+> dotnet new install Microsoft.Extensions.AI.Templates@10.11.0-preview.3.26513.7
 > ```
 >
 > Then restart Visual Studio 2026 and search again.
@@ -75,7 +76,10 @@ If you prefer Visual Studio instead of the CLI:
     - AI service provider: Azure OpenAI
     - Vector store: Qdrant
     - Use Aspire orchestration: enabled
+    - Framework: .NET 10
 1. Create the project and let package restore complete.
+
+For the commands below, open a terminal in the `GenAiLab` solution directory.
 
 This generates a solution with three projects:
 
@@ -92,13 +96,14 @@ This generates a solution with three projects:
 > is not ready to talk to the workshop's Azure OpenAI resource, and running it
 > first produces a confusing *Azure provisioning* prompt rather than a useful error.
 
-Three things need to change, and all three are small:
+Four things need to change:
 
 | # | Change | File |
 | --- | --- | --- |
 | 2.1 | Point the AppHost at an **existing** resource | `GenAiLab.AppHost/AppHost.cs` |
 | 2.2 | Use the deployment name your resource actually has | `GenAiLab.Web/Program.cs` |
 | 2.3 | Store the connection string | user secrets on `GenAiLab.AppHost` |
+| 2.4 | Align the Aspire packages | project files |
 
 ### 2.1 Point the AppHost at your existing Azure OpenAI resource
 
@@ -235,6 +240,36 @@ dotnet user-secrets --project GenAiLab.AppHost list
 
 You should see exactly one entry, `ConnectionStrings:openai`.
 
+### 2.4 Align the Aspire packages
+
+The template emits mixed Aspire versions. In `GenAiLab.AppHost/GenAiLab.AppHost.csproj`,
+change the `Aspire.AppHost.Sdk` version to `13.6.5` and add these properties to
+its existing `PropertyGroup`:
+
+```xml
+<AspireUseCliBundle>false</AspireUseCliBundle>
+<NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+```
+
+This keeps Aspire's packaged dashboard and orchestration instead of requiring a
+separate Aspire CLI bundle. `ASPIRE010` warns that CLI-bundle-only features are
+unavailable; this workshop does not use them.
+
+From the `GenAiLab` solution directory, update the shared dependencies:
+
+```bash
+dotnet add GenAiLab.AppHost package Aspire.Hosting.AppHost --version 13.6.5
+dotnet add GenAiLab.Web package Aspire.Azure.AI.OpenAI --version 13.6.5-preview.1.26559.7
+dotnet add GenAiLab.Web package Microsoft.Bcl.Memory --version 10.0.12
+```
+
+For the Qdrant scaffold from Step 1, also run:
+
+```bash
+dotnet add GenAiLab.AppHost package Aspire.Hosting.Qdrant --version 13.6.5
+dotnet add GenAiLab.Web package Aspire.Qdrant.Client --version 13.6.5
+```
+
 ### 2.5 Check it compiles
 
 From the `GenAiLab` folder:
@@ -257,7 +292,6 @@ Expect a clean build with no warnings. An error about `AddAzureOpenAI` or
 Make sure Docker Desktop is running, then:
 
 ```bash
-cd GenAiLab
 dotnet run --project GenAiLab.AppHost
 ```
 
@@ -477,47 +511,11 @@ and paste:
 }
 ```
 
-**Correct the generated vector-store key type.** The current template gives
-`IngestedChunk.Key` a `Guid` type but registers the SQLite collection with a
-`string` key. The app builds successfully, but the first search fails when the
-collection is initialized.
-
-In `GenAiLab/Program.cs`, change:
-
-```csharp
-builder.Services.AddSqliteCollection<string, IngestedChunk>(
-    IngestedChunk.CollectionName, vectorStoreConnectionString);
-```
-
-to:
-
-```csharp
-builder.Services.AddSqliteCollection<Guid, IngestedChunk>(
-    IngestedChunk.CollectionName, vectorStoreConnectionString);
-```
-
-Then, in `GenAiLab/Services/SemanticSearch.cs`, change:
-
-```csharp
-VectorStoreCollection<string, IngestedChunk> vectorCollection,
-```
-
-to:
-
-```csharp
-VectorStoreCollection<Guid, IngestedChunk> vectorCollection,
-```
-
-Leave `IngestedChunk.Key` as `Guid`, and leave `VectorStoreWriter<string>` and
-`IngestionPipeline<string>` unchanged. Those `string` type arguments describe
-the ingested content, not the vector record's key. This template defect is
-tracked in [dotnet/extensions#7734](https://github.com/dotnet/extensions/issues/7734).
-
 **Clear the package advisory.** `dotnet restore` reports `NU1903` for a transitive
 `SQLitePCLRaw.lib.e_sqlite3` 2.1.10 reference. Pin the fixed version:
 
 ```bash
-dotnet add GenAiLab package SQLitePCLRaw.bundle_e_sqlite3 --version 3.0.4
+dotnet add GenAiLab package SQLitePCLRaw.bundle_e_sqlite3 --version 3.0.5
 ```
 
 ### Run it

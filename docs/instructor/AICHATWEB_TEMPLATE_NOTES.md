@@ -4,10 +4,10 @@ Instructor-facing background for Parts 4 and 11. Attendees don't need any of thi
 but it explains why the workshop deviates from the template in a couple of places
 and what to say when someone asks.
 
-Verified against `Microsoft.Extensions.AI.Templates` **10.10.0** on .NET SDK
-11.0.100-preview.7.26381.103, September 2026.
+Verified against `Microsoft.Extensions.AI.Templates`
+**10.11.0-preview.3.26513.7** on .NET SDK 10.0.405.
 
-A fresh 10.10.0 scaffold for `--vector-store qdrant --aspire` emits the Qdrant
+A fresh scaffold for `--vector-store qdrant --aspire` emits the Qdrant
 packages `Aspire.Qdrant.Client` and `CommunityToolkit.VectorData.Qdrant`; this is
 the package baseline used by Parts 4 and 10.
 `Microsoft.SemanticKernel.Connectors.Qdrant` is stale for this template and
@@ -67,16 +67,22 @@ attendees edit it by hand.
 
 ## Package versions are a security step, not housekeeping
 
-The current template scaffolds Aspire **13.4.6**, which is the workshop baseline.
-Keep that generated version throughout Parts 4, 10, and 11 rather than adding a
-separate Aspire upgrade exercise. The workshop focuses on .NET AI concepts; an
-unrelated orchestration upgrade creates extra opportunities for attendees to
-make errors without advancing the lesson.
+The pinned template defaults to .NET 10 but emits a mixed Aspire set: AppHost
+SDK and integrations at 13.0.0, Hosting.AppHost at 13.4.6, and the OpenAI
+integration at 13.0.0-preview. Part 4 aligns the SDK and applicable integrations
+to the security-patched 13.6.5 set. Part 10 aligns the Azure AI Search path and
+the Part 11 snapshot records that set. The snapshot retains its own previously
+verified non-Aspire package versions; it is not a byte-for-byte template output.
+
+The AppHosts explicitly keep `AspireUseCliBundle=false` and suppress only
+`ASPIRE010`: 13.6.5 uses packaged dashboard and orchestration assets in this
+mode, without requiring an Aspire CLI installation. Features requiring the CLI
+bundle are outside this workshop. Revisit this choice when changing Aspire.
 
 The Docker-free variant has its own version of this: a transitive
 `SQLitePCLRaw.lib.e_sqlite3` 2.1.10 reference with the same advisory as
 [issue #564](https://github.com/dotnet-presentations/ai-workshop/issues/564).
-Part 4 documents the `SQLitePCLRaw.bundle_e_sqlite3` 3.0.4 pin that clears it.
+Part 4 documents the `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 pin that clears it.
 
 ## The Docker-free path is a different app
 
@@ -96,24 +102,9 @@ OpenAI resource, which won't be true for shared workshop credentials. Turning it
 off produces `AzureOpenAI:Endpoint` and `AzureOpenAI:Key` user secrets - the same
 two names Parts 2 and 3 already use.
 
-### Correct the generated SQLite collection key type
-
-The current local-vector scaffold has a runtime-only key mismatch:
-
-- `IngestedChunk.Key` is a `Guid`.
-- `Program.cs` registers
-  `AddSqliteCollection<string, IngestedChunk>(...)`.
-- `SemanticSearch.cs` requests
-  `VectorStoreCollection<string, IngestedChunk>`.
-
-The project builds, but the first search fails when SqliteVec validates the
-collection model. Part 4 corrects both collection declarations to use `Guid`.
-Keep `IngestedChunk.Key` as `Guid`.
-
-Do not change `VectorStoreWriter<string>` or `IngestionPipeline<string>`. Their
-generic argument is the ingested chunk content type; `VectorStoreWriter`
-generates `Guid` vector-record keys independently. The template defect is tracked
-in [dotnet/extensions#7734](https://github.com/dotnet/extensions/issues/7734).
+The pinned template registers and requests the local collection with a `Guid`
+key, matching `IngestedChunk.Key`. The Azure AI Search path instead requires the
+`string` collection type described in Part 10.
 
 ## Ingestion changed shape
 

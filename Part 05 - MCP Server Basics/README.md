@@ -141,6 +141,15 @@ steps and the provided configuration work as written.
 > [https://dotnet.microsoft.com/download/dotnet/10.0](https://dotnet.microsoft.com/download/dotnet/10.0)
 > if needed), then restart Visual Studio 2026 and search again.
 
+### Match the workshop's MCP SDK version
+
+The .NET 10 template may come with an older MCP SDK. From the `MyMcpServer`
+directory, update it to the version used by both workshop servers:
+
+```powershell
+dotnet add package ModelContextProtocol --version 2.4.1
+```
+
 ## Step 3: Understanding the Generated Project Structure
 
 The MCP template has created a complete MCP server project for you. Let's explore what was generated:

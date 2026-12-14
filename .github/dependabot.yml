@@ -11,6 +11,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7
     groups:
       part3-ingestion-template-set:
         patterns:
@@ -54,6 +56,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7
     groups:
       major-updates:
         patterns:
@@ -77,6 +81,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7
     groups:
       part9-aspire-baseline:
         patterns:
@@ -121,6 +127,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7
     groups:
       genailab-aspire-set:
         patterns:

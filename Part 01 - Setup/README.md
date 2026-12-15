@@ -10,12 +10,28 @@ In this workshop, you will set up your development environment for building AI a
 
 Before starting, ensure you have:
 
-- **.NET 10 SDK** or later
-- **Visual Studio 2026** (with the Web & Cloud workload) **or** Visual Studio Code with the **C# Dev Kit** extension
+- **.NET 11 SDK 11.0.101**, or a newer servicing patch in the **11.0.1xx** feature band
+- **Visual Studio 2026 18.12 or later** (with the Web & Cloud workload) **or** Visual Studio Code with the **C# Dev Kit** extension
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) or [Podman](https://podman.io/) for the recommended Qdrant + Aspire path in Part 4 and the markitdown document reader in Part 11
 - **An Azure subscription with access to [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) (Azure OpenAI)**, the primary AI provider for this workshop
 - GitHub Copilot subscription (recommended; used later for the MCP and GitHub Copilot SDK units)
 - (Optional) A GitHub account (recommended for contributor workflows such as cloning, branching, and pull requests)
+
+> [!IMPORTANT]
+> .NET 11 is the recommended and main supported path. If your organization
+> prohibits installing it, use the [fixed .NET 10 fallback checkout and its matching instructions](../README.md#net-10-fallback-for-restricted-environments)
+> instead of combining older tools with the current labs.
+
+<!-- -->
+
+> [!NOTE]
+> The SDK baseline is moving ahead of the lab migrations. Until the snapshots
+> have been retargeted, also install the [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+> to run their `net10.0` applications. This does not require the .NET 10 SDK.
+> The [instructor baseline notes](../docs/instructor/SDK_BASELINE.md) track this
+> temporary requirement.
+
+<!-- -->
 
 > [!TIP]
 > **No Azure access? Local fallback:** you can run local models with **Foundry Local** or **Ollama** for the chat exercises. See the [Development Container Options](./../.github/.devcontainer/README.md). Note that the full retrieval-augmented generation (RAG) exercise also needs an embedding model.
@@ -58,7 +74,7 @@ You'll need an **[Microsoft Foundry](https://learn.microsoft.com/azure/foundry/w
 Confirm the .NET SDK is installed:
 
 ```powershell
-dotnet --version          # should report 10.x
+dotnet --list-sdks        # should include 11.0.101 or a newer 11.0.1xx patch
 ```
 
 ## Clone the Repository
@@ -68,7 +84,12 @@ First, clone the workshop repository to get all the necessary files:
 ```powershell
 git clone https://github.com/dotnet-presentations/ai-workshop.git
 cd ai-workshop
+dotnet --version         # should report 11.0.101 or a newer 11.0.1xx patch
 ```
+
+Run the second check from inside the checkout: `global.json` selects the SDK
+there. It rejects preview SDKs and does not roll forward to another feature
+band or major version. Installing only a newer feature band is not sufficient.
 
 > [!NOTE]
 > When deploying to Azure, you may need to create resources in a specific resource group (e.g., "rg-mygenaiapp"). If you are following this workshop in a managed environment, use the resource group provided by your instructor or organization. Otherwise, you can create your own resource group as needed.
@@ -79,9 +100,9 @@ cd ai-workshop
 > If you are using a managed or pre-configured environment, some prerequisites may already be installed for you.
 
 1. **Install Visual Studio 2026 or VS Code:**
-   - Visual Studio 2026: download from [https://visualstudio.microsoft.com/downloads/](https://visualstudio.microsoft.com/downloads/) and select the "Web & Cloud" workload during installation.
+   - Visual Studio 2026: download **18.12 or later** from [https://visualstudio.microsoft.com/downloads/](https://visualstudio.microsoft.com/downloads/) and select the "Web & Cloud" workload during installation. This is the [minimum Visual Studio version supporting `net11.0`](https://learn.microsoft.com/dotnet/core/porting/versioning-sdk-msbuild-vs#targeting-and-support-rules).
    - Or Visual Studio Code with the [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit) extension.
-   - Ensure the **.NET 10 SDK** is installed (`dotnet --version` reports `10.x`).
+   - Install the [.NET 11 SDK 11.0.101](https://dotnet.microsoft.com/download/dotnet/11.0), or a newer **11.0.1xx** servicing patch, even if your editor includes a different SDK.
 
 1. **Verify core tooling:**
     - Open a terminal or command prompt.
@@ -91,7 +112,8 @@ cd ai-workshop
        dotnet --version
        ```
 
-      - You should see a `.NET 10.x` SDK version.
+      - From the repository directory, you should see `11.0.101` or a newer `11.0.1xx` servicing patch.
+      - If the requested SDK cannot be found, install that feature band, reopen your terminal, and retry. Do not delete `global.json` to bypass the prerequisite.
       - If you plan to use Qdrant + Aspire in Part 4, also run `docker --version` or `podman --version` and confirm the container runtime is available.
 
 > [!NOTE]

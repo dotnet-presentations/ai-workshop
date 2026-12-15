@@ -32,20 +32,24 @@ production deployment. If you do not have that project, use the completed
 or scaffold the deployment variant directly:
 
 ```bash
+dotnet new install Microsoft.Extensions.AI.Templates@10.11.0-preview.3.26513.7
 dotnet new aichatweb --provider azureopenai --vector-store azureaisearch --aspire --name GenAiLab --output GenAiLab
+cd GenAiLab
 ```
 
-If you scaffold this variant, follow Part 4 Steps 2.1-2.3. Pin the generated
-Azure AI Search packages to the versions used by the deployment snapshot:
+If you scaffold this variant, follow Part 4 Steps 2.1-2.3 and the shared
+dependency steps in [Step 2.4](../Part%2004%20-%20AI%20Web%20Chat%20Template/README.md#24-align-the-aspire-packages),
+but skip its Qdrant-specific commands. From the `GenAiLab` solution directory,
+pin the generated Azure AI Search packages:
 
 ```bash
-dotnet add GenAiLab.AppHost package Aspire.Hosting.Azure.Search --version 13.4.6
-dotnet add GenAiLab.Web package Aspire.Azure.Search.Documents --version 13.4.6
+dotnet add GenAiLab.AppHost package Aspire.Hosting.Azure.Search --version 13.6.5
+dotnet add GenAiLab.Web package Aspire.Azure.Search.Documents --version 13.6.5
 dotnet add GenAiLab.Web package CommunityToolkit.VectorData.AzureAISearch --version 1.0.1
 ```
 
-Then skip the Qdrant replacement steps below because the template has already
-generated the Azure AI Search wiring.
+The template already generated Azure AI Search wiring, so skip Steps 1-3 below.
+Apply the collection key correction in Step 4, then continue to Part 11.
 
 ## The three providers
 
@@ -229,11 +233,11 @@ From the `GenAiLab` solution directory:
 
 ```bash
 dotnet remove GenAiLab.AppHost package Aspire.Hosting.Qdrant
-dotnet add GenAiLab.AppHost package Aspire.Hosting.Azure.Search --version 13.4.6
+dotnet add GenAiLab.AppHost package Aspire.Hosting.Azure.Search --version 13.6.5
 
 dotnet remove GenAiLab.Web package Aspire.Qdrant.Client
 dotnet remove GenAiLab.Web package CommunityToolkit.VectorData.Qdrant
-dotnet add GenAiLab.Web package Aspire.Azure.Search.Documents --version 13.4.6
+dotnet add GenAiLab.Web package Aspire.Azure.Search.Documents --version 13.6.5
 dotnet add GenAiLab.Web package CommunityToolkit.VectorData.AzureAISearch --version 1.0.1
 ```
 

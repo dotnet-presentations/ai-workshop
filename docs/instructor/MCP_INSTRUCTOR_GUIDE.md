@@ -51,7 +51,7 @@ This guide provides instructors with comprehensive information for teaching Part
 
 **Essential Prerequisites:**
 
-- ✅ **.NET 10.0 SDK** - Required for MCP development
+- ✅ **.NET 11 SDK selected by `global.json`** - Required for MCP development
 - ✅ **Visual Studio Code** - Required for MCP integration testing
 - ✅ **GitHub Copilot** subscription and VS Code extensions
 - ✅ **Basic .NET knowledge** - C# syntax, project structure, NuGet packages
@@ -66,15 +66,15 @@ This guide provides instructors with comprehensive information for teaching Part
 
 **Pre-Workshop Setup Checklist:**
 
-1. Verify .NET 10 SDK installation: `dotnet --version` (requires .NET 10.0.9 or later)
-2. Verify MCP template: `dotnet new mcpserver -h` (included in .NET 10.0.9+ SDK; update SDK if missing)
+1. Verify .NET 11 SDK resolution from the checkout: `dotnet --version` (see root `global.json`)
+2. Verify MCP template: `dotnet new mcpserver -h` (included in the selected .NET 11 SDK; update SDK if missing)
 3. Verify VS Code with GitHub Copilot extensions
 4. Test GitHub Copilot functionality
 5. Clone workshop repository
 
 **Common Setup Issues:**
 
-- **.NET Version Conflicts**: Ensure the .NET 10 SDK is the active version
+- **.NET Version Conflicts**: Ensure the repository-selected .NET 11 SDK is active
 - **GitHub Copilot Access**: Verify subscription is active and extensions installed
 - **Template Installation**: May require clearing NuGet cache if templates don't appear
 
@@ -188,7 +188,7 @@ A: Check tool descriptions are clear, VS Code MCP configuration is correct, and 
 
 **Build Errors:**
 
-- Verify .NET 10 SDK installation
+- Verify the selected .NET 11 SDK installation
 - Check `ModelContextProtocol` package version
 - Clear NuGet cache: `dotnet nuget locals all --clear`
 

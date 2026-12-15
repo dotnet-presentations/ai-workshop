@@ -49,6 +49,9 @@ Continue in your Part 2 `ChatApp` (or open the [provided project](RagChatApp)).
 The embedding client comes from `Microsoft.Extensions.AI.OpenAI`, which you
 already reference, so there are no new packages in this step.
 
+Keep the .NET 11 target and exact package versions from Part 2. The manual
+reference and both checkpoint verification projects use that same baseline.
+
 ### Open the project in Visual Studio 2026
 
 You do not create another console app for this part-the RAG work extends the
@@ -376,16 +379,18 @@ and move toward something you would be more likely to keep in a real app.
 #### Option A: Add packages from the command line
 
 ```bash
-dotnet add package Microsoft.Extensions.DataIngestion --prerelease
-dotnet add package Microsoft.Extensions.DataIngestion.Markdig --prerelease
-dotnet add package Microsoft.Extensions.Logging.Console --version 10.0.15
+dotnet add package Microsoft.Extensions.DataIngestion --version 10.10.0-preview.1.26459.2
+dotnet add package Microsoft.Extensions.DataIngestion.Markdig --version 10.10.0-preview.1.26459.2
+dotnet add package Microsoft.Extensions.Logging.Console --version 11.0.1
 dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase --version 2.0.1
-dotnet add package Microsoft.SemanticKernel.Connectors.SqliteVec --prerelease
+dotnet add package Microsoft.SemanticKernel.Connectors.SqliteVec --version 1.74.0-preview
 dotnet add package Microsoft.Bcl.Memory --version 10.0.12
 dotnet add package SQLitePCLRaw.bundle_e_sqlite3 --version 3.0.5
 ```
 
-Use the versions shown for logging and the tokenizer to match the checkpoint.
+Use all the versions shown to match the .NET 11 checkpoint. The ingestion and
+SqliteVec packages are tested prereleases; do not select a newer preview just
+because its major version matches the framework.
 Keep the `Microsoft.Bcl.Memory` and `SQLitePCLRaw.bundle_e_sqlite3` versions:
 they are security overrides for the vector-store dependency graph.
 
@@ -395,29 +400,29 @@ they are security overrides for the vector-store dependency graph.
    **Manage NuGet Packages**.
 1. Select the **Browse** tab and check **Include prerelease**.
 1. Search for and install:
-   - `Microsoft.Extensions.DataIngestion`
-   - `Microsoft.Extensions.DataIngestion.Markdig`
-   - `Microsoft.Extensions.Logging.Console` 10.0.15
+   - `Microsoft.Extensions.DataIngestion` 10.10.0-preview.1.26459.2
+   - `Microsoft.Extensions.DataIngestion.Markdig` 10.10.0-preview.1.26459.2
+   - `Microsoft.Extensions.Logging.Console` 11.0.1
    - `Microsoft.ML.Tokenizers.Data.O200kBase` 2.0.1
-   - `Microsoft.SemanticKernel.Connectors.SqliteVec`
+   - `Microsoft.SemanticKernel.Connectors.SqliteVec` 1.74.0-preview
 1. Search for `Microsoft.Bcl.Memory`, select version `10.0.12`, and install it.
 1. Search for `SQLitePCLRaw.bundle_e_sqlite3`, select version `3.0.5`, and
    install it.
 1. Select **Build > Build Solution**.
 
-For the two DataIngestion packages and the SqliteVec connector, choose the
-latest prerelease version if Visual Studio asks you to select a version.
+For the two DataIngestion packages and the SqliteVec connector, select the
+exact prerelease versions shown above.
 
 If you prefer the Package Manager Console inside Visual Studio, open
 **Tools > NuGet Package Manager > Package Manager Console**, confirm that your
 console app is the **Default project**, and run:
 
 ```powershell
-Install-Package Microsoft.Extensions.DataIngestion -IncludePrerelease
-Install-Package Microsoft.Extensions.DataIngestion.Markdig -IncludePrerelease
-Install-Package Microsoft.Extensions.Logging.Console -Version 10.0.15
+Install-Package Microsoft.Extensions.DataIngestion -Version 10.10.0-preview.1.26459.2
+Install-Package Microsoft.Extensions.DataIngestion.Markdig -Version 10.10.0-preview.1.26459.2
+Install-Package Microsoft.Extensions.Logging.Console -Version 11.0.1
 Install-Package Microsoft.ML.Tokenizers.Data.O200kBase -Version 2.0.1
-Install-Package Microsoft.SemanticKernel.Connectors.SqliteVec -IncludePrerelease
+Install-Package Microsoft.SemanticKernel.Connectors.SqliteVec -Version 1.74.0-preview
 Install-Package Microsoft.Bcl.Memory -Version 10.0.12
 Install-Package SQLitePCLRaw.bundle_e_sqlite3 -Version 3.0.5
 ```

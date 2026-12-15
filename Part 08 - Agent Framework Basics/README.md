@@ -79,7 +79,7 @@ The framework's job is to own the loop between the model and the tools so you do
 [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/agent-framework-overview) adds one primary abstraction on top of what you already have: `AIAgent`. For example, your provider setup from Part 2 works exactly as it is; you just add one package:
 
 ```bash
-dotnet add package Microsoft.Agents.AI --version 1.28.0
+dotnet add package Microsoft.Agents.AI --version 1.29.0
 ```
 
 The following snippets show the shape of the API. You will write a complete working app in the hands-on section below.
@@ -198,30 +198,32 @@ Time to write code. You will create a standalone console app that uses `AIAgent`
 ```bash
 mkdir AgentApp && cd AgentApp
 dotnet new console
-dotnet add package Microsoft.Extensions.AI --version 10.11.1
-dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
-dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Agents.AI --version 1.28.0
-dotnet add package Microsoft.Extensions.Configuration.UserSecrets --version 10.0.15
+dotnet add package Microsoft.Extensions.AI --version 11.0.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 11.0.1
+dotnet add package Azure.AI.OpenAI --version 2.1.0
+dotnet add package Microsoft.Agents.AI --version 1.29.0
+dotnet add package Microsoft.Extensions.Configuration.UserSecrets --version 11.0.1
 dotnet user-secrets init
 ```
 
-The versions shown match the .NET 10 workshop snapshot. If you try the optional
+The versions shown match the .NET 11 workshop snapshot. Keep the two
+`Microsoft.Extensions.AI` packages aligned with the Agent Framework dependency
+set. If you try the optional
 MCP client excerpt, use the `ModelContextProtocol.Core` version shown above.
 
 #### Option B: Visual Studio 2026
 
 1. Select **File > New > Project**, search for **Console App**, and select **Next**.
 1. Name the project `AgentApp` and select **Next**.
-1. Set **Framework** to **.NET 10.0**, then select **Create**.
+1. Set **Framework** to **.NET 11.0**, then select **Create**.
 1. Open **Tools > NuGet Package Manager > Package Manager Console** and run:
 
    ```powershell
-   Install-Package Microsoft.Extensions.AI -Version 10.11.1
-   Install-Package Microsoft.Extensions.AI.OpenAI -Version 10.11.1
-   Install-Package Azure.AI.OpenAI
-   Install-Package Microsoft.Agents.AI -Version 1.28.0
-   Install-Package Microsoft.Extensions.Configuration.UserSecrets -Version 10.0.15
+   Install-Package Microsoft.Extensions.AI -Version 11.0.1
+   Install-Package Microsoft.Extensions.AI.OpenAI -Version 11.0.1
+   Install-Package Azure.AI.OpenAI -Version 2.1.0
+   Install-Package Microsoft.Agents.AI -Version 1.29.0
+   Install-Package Microsoft.Extensions.Configuration.UserSecrets -Version 11.0.1
    ```
 
 1. Right-click the project and select **Manage User Secrets**. Visual Studio adds

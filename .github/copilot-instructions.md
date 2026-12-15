@@ -4,8 +4,11 @@ Teaching repository for a one-day, 11-part .NET AI workshop. The active workshop
 content is in zero-padded `Part NN - <Name>/` folders; prose and headings use the
 unpadded "Part N" form. Some parts deliberately continue work from earlier parts.
 
-Everything targets **.NET 10** and uses **Microsoft Foundry (Azure OpenAI)** as the
-default provider.
+The primary SDK baseline is **.NET 11**, selected by root `global.json`, with
+**Microsoft Foundry (Azure OpenAI)** as the default provider. Snapshots temporarily
+target `net10.0` pending the coordinated lab migrations; do not confuse SDK
+selection with target-framework migration. See
+`docs/instructor/SDK_BASELINE.md` for ownership and the immutable .NET 10 fallback.
 
 ## Repository invariants
 
@@ -15,8 +18,9 @@ default provider.
   workshop teaches attendees to generate.
 - Never commit secrets or generated output such as `bin/`, `obj/`, `.vs/`, or
   `.azure/`.
-- Preserve a zero-warning build. Use `.github/workflows/dotnet-build.yml` as the
-  authority for the current build matrix and SDK version.
+- Preserve a zero-warning restore and build. Use
+  `.github/workflows/dotnet-build.yml` for the build matrix and root `global.json`
+  for SDK selection in local builds and CI.
 - Use `.github/workflows/markdownlint.yml` and `.github/workflows/link-check.yml`
   as the authorities for documentation validation.
 

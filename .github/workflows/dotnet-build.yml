@@ -5,6 +5,9 @@ on:
     branches:
       - main
     paths:
+      - "global.json"
+      - ".gitattributes"
+      - ".github/scripts/setup-devcontainer-dotnet.sh"
       - ".github/workflows/dotnet-build.yml"
       - "Part 02 - Build Chat App/**"
       - "Part 03 - Add RAG/RagChatApp/**"
@@ -19,6 +22,9 @@ on:
     branches:
       - main
     paths:
+      - "global.json"
+      - ".gitattributes"
+      - ".github/scripts/setup-devcontainer-dotnet.sh"
       - ".github/workflows/dotnet-build.yml"
       - "Part 02 - Build Chat App/**/*.cs"
       - "Part 02 - Build Chat App/**/*.razor"
@@ -66,28 +72,19 @@ jobs:
       matrix:
         include:
           - solution: "Part 02 - Build Chat App/ChatApp/ChatApp.csproj"
-            dotnet-version: "10.0.x"
           # No solution file exists for RagChatApp; using project file directly
           - solution: "Part 03 - Add RAG/RagChatApp/RagChatApp.csproj"
-            dotnet-version: "10.0.x"
           # Compile-only coverage for the Part 3 checkpoint reference files
           - solution: "Part 03 - Add RAG/checkpoints/verify/Checkpoints.slnx"
-            dotnet-version: "10.0.x"
           - solution: "Part 11 - Deployment/GenAiLab/GenAiLab.sln"
-            dotnet-version: "10.0.x"
           # No solution file exists for MyMcpServer; using project file directly
           - solution: "Part 05 - MCP Server Basics/MyMcpServer/MyMcpServer.csproj"
-            dotnet-version: "10.0.x"
           # No solution file exists for ContosoOrdersMcpServer; using project file directly
           - solution: "Part 06 - Enhanced MCP Server/ContosoOrdersMcpServer/ContosoOrdersMcpServer.csproj"
-            dotnet-version: "10.0.x"
           # No solution file exists for AgentApp; using project file directly
           - solution: "Part 08 - Agent Framework Basics/AgentApp/AgentApp.csproj"
-            dotnet-version: "10.0.x"
           - solution: "Part 09 - Adding AI to an Existing App/eShopLite/eShopLite.slnx"
-            dotnet-version: "10.0.x"
           - solution: "Part 09 - Adding AI to an Existing App/eShopLite-start/eShopLite.slnx"
-            dotnet-version: "10.0.x"
 
     steps:
       - name: Checkout code
@@ -96,13 +93,16 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ matrix.dotnet-version }}
+          global-json-file: global.json
+
+      - name: Show selected SDK
+        run: dotnet --version
 
       - name: Restore dependencies
-        run: dotnet restore "${{ matrix.solution }}"
+        run: dotnet restore "${{ matrix.solution }}" -warnaserror
 
       - name: Build solution
-        run: dotnet build "${{ matrix.solution }}" --no-restore --configuration Release
+        run: dotnet build "${{ matrix.solution }}" --no-restore --configuration Release -warnaserror
 
   mcp-structured-output:
     name: MCP structured output
@@ -115,12 +115,29 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
+
+      # Remove after #769 retargets the runner and both servers to net11.0.
+      - name: Install transitional .NET 10 runtime
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location https://dot.net/v1/dotnet-install.sh --output "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --runtime dotnet --install-dir "$DOTNET_ROOT" --no-path --skip-non-versioned-files
+
+      - name: Show selected SDK
+        run: dotnet --version
+
+      - name: Restore MCP projects
+        run: |
+          dotnet restore "Part 05 - MCP Server Basics/MyMcpServer/MyMcpServer.csproj" -warnaserror
+          dotnet restore "Part 06 - Enhanced MCP Server/ContosoOrdersMcpServer/ContosoOrdersMcpServer.csproj" -warnaserror
+          dotnet restore tests/McpStructuredOutputTests/McpStructuredOutputTests.csproj -warnaserror
 
       - name: Build MCP servers
         run: |
-          dotnet build "Part 05 - MCP Server Basics/MyMcpServer/MyMcpServer.csproj" --configuration Release
-          dotnet build "Part 06 - Enhanced MCP Server/ContosoOrdersMcpServer/ContosoOrdersMcpServer.csproj" --configuration Release
+          dotnet build "Part 05 - MCP Server Basics/MyMcpServer/MyMcpServer.csproj" --no-restore --configuration Release -warnaserror
+          dotnet build "Part 06 - Enhanced MCP Server/ContosoOrdersMcpServer/ContosoOrdersMcpServer.csproj" --no-restore --configuration Release -warnaserror
+          dotnet build tests/McpStructuredOutputTests/McpStructuredOutputTests.csproj --no-restore --configuration Release -warnaserror
 
       - name: Validate MCP structured output
-        run: dotnet run --project tests/McpStructuredOutputTests/McpStructuredOutputTests.csproj --configuration Release
+        run: dotnet run --project tests/McpStructuredOutputTests/McpStructuredOutputTests.csproj --configuration Release --no-build

@@ -6,13 +6,39 @@ Get up to speed quickly with AI app building in .NET. This workshop covers AI ap
 
 ### AI Web Chat Application Requirements (Parts 1-4, 10, and 11)
 
-- Visual Studio 2026 or VS Code
+- Visual Studio 2026 **18.12 or later**, or VS Code with C# Dev Kit
 - .NET AI Web Chatbot template installed (`dotnet new install Microsoft.Extensions.AI.Templates`; walked through in Part 4)
-- MCP Server template (`mcpserver`; included in .NET 10.0.9+ SDK, walked through in Part 5)
-- .NET 10.0.9 SDK or later
+- MCP Server template (`mcpserver`; included in the selected .NET 11 SDK, walked through in Part 5)
+- [.NET 11 SDK 11.0.101](https://dotnet.microsoft.com/download/dotnet/11.0), or a newer servicing patch in the 11.0.1xx feature band selected by `global.json`
 - Docker Desktop or Podman (recommended for the full Qdrant + Aspire path in Part 4)
 - Azure subscription with access to [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) (Azure OpenAI), the primary AI provider
 - Permission to create Azure AI Search resources and role assignments for the recommended Parts 10-11 deployment path; otherwise, keep the documented Qdrant fallback
+
+> [!IMPORTANT]
+> **.NET 11 is the primary workshop path.** The SDK and CI foundation has moved
+> to .NET 11; the committed snapshots temporarily still target `net10.0` while
+> the lab and Aspire migrations are completed. During this transition, also
+> install the [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+> to run those snapshots. A successful build with the .NET 11 SDK does not mean
+> the entire attendee journey has been migrated. See the [baseline and migration boundaries](docs/instructor/SDK_BASELINE.md).
+
+### .NET 10 fallback for restricted environments
+
+If your organization prohibits installing .NET 11, use the
+[fixed .NET 10 workshop revision](https://github.com/dotnet-presentations/ai-workshop/tree/9656019a4565e664a09638ff5d98a8fd1781e295)
+and its [matching setup instructions](https://github.com/dotnet-presentations/ai-workshop/blob/9656019a4565e664a09638ff5d98a8fd1781e295/Part%2001%20-%20Setup/README.md).
+This is a fallback, not a second supported target on `main`.
+
+```powershell
+git clone https://github.com/dotnet-presentations/ai-workshop.git ai-workshop-net10
+cd ai-workshop-net10
+git checkout --detach 9656019a4565e664a09638ff5d98a8fd1781e295
+```
+
+Follow the READMEs in that checkout throughout the workshop. Do not mix them
+with `main`'s .NET 11 or forthcoming Aspire 17 steps. The
+[instructor baseline notes](docs/instructor/SDK_BASELINE.md#net-10-fallback)
+describe the verification scope and limitations.
 
 ### When Docker is required
 
@@ -37,7 +63,7 @@ document reader still runs as a container when you launch the full app locally.
 
 ### Model Context Protocol (Parts 5-7)
 
-- .NET 10.0.9 SDK or later (includes the `mcpserver` template; walked through in Part 5)
+- The same .NET 11 SDK selected by `global.json` (includes the `mcpserver` template; walked through in Part 5)
 - Visual Studio Code
 - GitHub Copilot subscription (required for MCP testing)
 

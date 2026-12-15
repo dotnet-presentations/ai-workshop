@@ -10,11 +10,12 @@ This workshop provides two development container configurations to suit differen
 
 **Includes:**
 
-- .NET 10.0 with Aspire workload
+- .NET 11 SDK (selected by the repository's `global.json`)
+- Temporary .NET 10 ASP.NET Core runtime for snapshots not yet retargeted
 - Docker-in-Docker (for Qdrant vector database)
 - Azure CLI and Azure Developer CLI
 - GitHub CLI
-- AI Web Chat template pre-installed
+- AI Web Chat template installed by the setup command
 
 **Use this if you:**
 
@@ -44,6 +45,30 @@ This workshop provides two development container configurations to suit differen
 2. **Choose your option:** VS Code will ask which devcontainer to use
 3. **Wait for setup:** The container will install all dependencies automatically
 4. **Start building:** Follow the [workshop instructions](../../Part%2001%20-%20Setup/README.md)!
+
+Both configurations pin the same multi-platform .NET 11 image digest so a
+floating image update cannot silently change the SDK feature band. Update
+that digest alongside SDK baseline changes. The image may lag SDK servicing:
+both configurations run `.github/scripts/setup-devcontainer-dotnet.sh` to
+install the exact SDK version from `global.json` inside the container.
+
+From a terminal inside the checkout, run `dotnet --version`. It must report
+`11.0.101` or a newer servicing patch in the `11.0.1xx` feature band. If setup
+failed, resolve the reported download/installation error and rerun
+`bash .github/scripts/setup-devcontainer-dotnet.sh` before continuing; do not
+remove the selection file.
+
+The setup command also installs the .NET 10 ASP.NET Core runtime while the
+committed snapshots still target `net10.0`. This is not a .NET 10 SDK fallback.
+Attendees prohibited from using .NET 11 should use the
+[fixed .NET 10 workshop revision](../../README.md#net-10-fallback-for-restricted-environments)
+with its matching container configuration and instructions.
+
+Aspire is not a .NET workload. These configurations do not install the Aspire
+17 CLI bundle; its installation and lab-specific template versions belong to
+the Part 9 and Parts 4, 10, and 11 migration work. Follow the relevant lab
+instructions rather than running `dotnet workload update` to obtain Aspire.
+See the [migration boundaries](../../docs/instructor/SDK_BASELINE.md).
 
 ## 💡 **Switching Between Options**
 

@@ -40,6 +40,10 @@ Traditional AI assistants can only work with their training data, but with MCP b
 
 Navigate to `Part 06 - Enhanced MCP Server` and examine the `ContosoOrdersMcpServer` project:
 
+Use the .NET 11 SDK selected by the repository's `global.json`. This snapshot
+targets `net11.0` and uses `Microsoft.Extensions.Hosting` 11.0.1 and
+`ModelContextProtocol` 2.4.1, the same versions as Part 5.
+
 ```text
 ContosoOrdersMcpServer/
 ├── Program.cs                       # MCP server with business tools

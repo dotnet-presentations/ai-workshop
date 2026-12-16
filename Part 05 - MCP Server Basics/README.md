@@ -55,16 +55,16 @@ Before starting this part, ensure you have:
   - [Part 2: Build Chat App](../Part%2002%20-%20Build%20Chat%20App/README.md) - Build the core chat loop by hand
   - [Part 3: Add RAG](../Part%2003%20-%20Add%20RAG/README.md) - Add embeddings and retrieval by hand
   - [Part 4: AI Web Chat Template](../Part%2004%20-%20AI%20Web%20Chat%20Template/README.md) - Map your hand-built concepts to the generated template
-- ✅ **.NET 10 SDK (10.0.9 or later)** - `dotnet --version`
+- ✅ **.NET 11 SDK selected by `global.json`** - run `dotnet --version` from the workshop checkout
 - ✅ **Visual Studio Code** with GitHub Copilot extension, or **Visual Studio 2026** (see Step 7)
 - ✅ **Active GitHub Copilot subscription**
 
 ## Step 1: Verify the MCP Server Template
 
 The **MCP Server** project template (`mcpserver`) is included directly in the
-.NET 10 SDK (starting in .NET 10.0.9). Unlike the `aichatweb` template package you
+.NET 11 SDK selected by this workshop. Unlike the `aichatweb` template package you
 installed in Part 4, no separate template installation is required when using a
-current .NET 10 SDK.
+current .NET 11 SDK. The local stdio template defaults to `net11.0`.
 
 1. **Verify the template is available and see its options**:
 
@@ -88,9 +88,8 @@ current .NET 10 SDK.
 
 > [!NOTE]
 > If `dotnet new mcpserver` is not recognized, check your SDK version with
-> `dotnet --version`. If it is older than 10.0.9, update to the latest .NET 10 SDK
-> from [https://dotnet.microsoft.com/download/dotnet/10.0](https://dotnet.microsoft.com/download/dotnet/10.0)
-> or using your package manager (such as `winget upgrade Microsoft.DotNet.SDK.10`).
+> `dotnet --version` from the checkout. Install the .NET 11 SDK selected by
+> `global.json` using the [Part 1 setup instructions](../Part%2001%20-%20Setup/README.md).
 
 ## Step 2: Create Your First MCP Server
 
@@ -137,16 +136,18 @@ steps and the provided configuration work as written.
 
 > [!NOTE]
 > If **MCP Server** does not appear in the **Create a new project** dialog,
-> verify you are running .NET 10 SDK 10.0.9 or later (update the SDK from
-> [https://dotnet.microsoft.com/download/dotnet/10.0](https://dotnet.microsoft.com/download/dotnet/10.0)
-> if needed), then restart Visual Studio 2026 and search again.
+> verify you are running the selected .NET 11 SDK and Visual Studio 2026
+> 18.12 or later (see [Part 1](../Part%2001%20-%20Setup/README.md)),
+> then restart Visual Studio and search again.
 
 ### Match the workshop's MCP SDK version
 
-The .NET 10 template may come with an older MCP SDK. From the `MyMcpServer`
-directory, update it to the version used by both workshop servers:
+The .NET 11 SDK 11.0.101 template emits `Microsoft.Extensions.Hosting` 11.0.1
+and `ModelContextProtocol` 2.1.0. From the `MyMcpServer` directory, align both
+references with the tested workshop servers:
 
 ```powershell
+dotnet add package Microsoft.Extensions.Hosting --version 11.0.1
 dotnet add package ModelContextProtocol --version 2.4.1
 ```
 
@@ -638,7 +639,7 @@ When your MCP server runs, you might see log output in VS Code's Output panel:
 **Solution**:
 
 - Run `dotnet run` manually to see error messages
-- Check .NET 10 SDK is installed (`dotnet --version`)
+- Check the selected .NET 11 SDK is installed (`dotnet --version`)
 - Verify project dependencies are restored
 
 ## Key Concepts Learned
@@ -660,7 +661,7 @@ When your MCP server runs, you might see log output in VS Code's Output panel:
 
 ### Development Workflow
 
-1. **Verify** the MCP server template with `dotnet new mcpserver -h` (included in .NET 10.0.9+ SDK)
+1. **Verify** the MCP server template with `dotnet new mcpserver -h` (included in the selected .NET 11 SDK)
 2. **Create** MCP server project with `dotnet new mcpserver`
 3. **Implement** custom tools with proper attributes
 4. **Configure** VS Code or Visual Studio 2026 to use your server
@@ -690,7 +691,7 @@ When your MCP server runs, you might see log output in VS Code's Output panel:
 1. Verify `.vscode/mcp.json` path is correct
 2. Check that the project builds successfully: `dotnet build`
 3. Restart VS Code after configuration changes
-4. Verify .NET 10 SDK is in PATH: `dotnet --version`
+4. Verify the selected .NET 11 SDK is in PATH: `dotnet --version`
 
 #### Issue: Tool Execution Failed
 
@@ -703,15 +704,15 @@ When your MCP server runs, you might see log output in VS Code's Output panel:
 3. Check for runtime exceptions in tool code
 4. Validate tool parameter types and descriptions
 
-#### Issue: .NET 10 SDK Not Found
+#### Issue: .NET 11 SDK Not Found
 
 **Problem**: Template creation or build fails with SDK version errors.
 
 **Solution**:
 
-1. Install the .NET 10 SDK from [.NET Downloads](https://dotnet.microsoft.com/download/dotnet/10.0)
-2. Verify installation: `dotnet --version` should show 10.0.x
-3. Set .NET 10 as default if multiple versions installed
+1. Install the .NET 11 SDK specified by the repository's `global.json`.
+2. Verify installation from the checkout: `dotnet --version` should resolve that SDK.
+3. If resolution fails, follow [Part 1](../Part%2001%20-%20Setup/README.md); do not change `global.json` to select an older SDK.
 
 #### Issue: GitHub Copilot Not Using Tools
 

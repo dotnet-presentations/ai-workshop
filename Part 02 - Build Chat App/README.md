@@ -21,7 +21,7 @@ of this for you.
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 11 SDK selected by the repository's `global.json`
 - A [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) resource with a **`gpt-5-mini`** chat model deployed
   (see [Part 1 - Setup](../Part%2001%20-%20Setup/README.md))
 
@@ -47,21 +47,21 @@ cd ChatApp
 1. Select **File > New > Project**.
 1. Search for **Console App**, pick the C# entry, and select **Next**.
 1. Name the project `ChatApp`, choose a location, and select **Next**.
-1. Set **Framework** to **.NET 10.0**, then select **Create**.
+1. Set **Framework** to **.NET 11.0**, then select **Create**.
 
 ## Step 2: Add the packages
 
 ### Option A: Add packages from the command line
 
 ```bash
-dotnet add package Microsoft.Extensions.AI --version 10.11.1
-dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
-dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Extensions.Configuration.UserSecrets --version 10.0.15
-dotnet add package Microsoft.Extensions.Logging.Console --version 10.0.15
+dotnet add package Microsoft.Extensions.AI --version 11.0.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 11.0.1
+dotnet add package Azure.AI.OpenAI --version 2.1.0
+dotnet add package Microsoft.Extensions.Configuration.UserSecrets --version 11.0.1
+dotnet add package Microsoft.Extensions.Logging.Console --version 11.0.1
 ```
 
-Use the versions shown for the `Microsoft.Extensions.*` packages so your .NET 10
+Use the versions shown for all packages so your .NET 11
 app matches the workshop snapshot.
 
 ### Option B: Add packages in Visual Studio 2026
@@ -70,11 +70,11 @@ app matches the workshop snapshot.
    **Manage NuGet Packages**.
 1. Select the **Browse** tab.
 1. Search for and install each package:
-   - `Microsoft.Extensions.AI` 10.11.1
-   - `Microsoft.Extensions.AI.OpenAI` 10.11.1
-   - `Azure.AI.OpenAI`
-   - `Microsoft.Extensions.Configuration.UserSecrets` 10.0.15
-   - `Microsoft.Extensions.Logging.Console` 10.0.15
+   - `Microsoft.Extensions.AI` 11.0.1
+   - `Microsoft.Extensions.AI.OpenAI` 11.0.1
+   - `Azure.AI.OpenAI` 2.1.0
+   - `Microsoft.Extensions.Configuration.UserSecrets` 11.0.1
+   - `Microsoft.Extensions.Logging.Console` 11.0.1
 1. Accept any license prompts, then select **Build > Build Solution**.
 
 If you prefer the Package Manager Console inside Visual Studio, open
@@ -82,11 +82,11 @@ If you prefer the Package Manager Console inside Visual Studio, open
 `ChatApp` is the **Default project**, and run:
 
 ```powershell
-Install-Package Microsoft.Extensions.AI -Version 10.11.1
-Install-Package Microsoft.Extensions.AI.OpenAI -Version 10.11.1
-Install-Package Azure.AI.OpenAI
-Install-Package Microsoft.Extensions.Configuration.UserSecrets -Version 10.0.15
-Install-Package Microsoft.Extensions.Logging.Console -Version 10.0.15
+Install-Package Microsoft.Extensions.AI -Version 11.0.1
+Install-Package Microsoft.Extensions.AI.OpenAI -Version 11.0.1
+Install-Package Azure.AI.OpenAI -Version 2.1.0
+Install-Package Microsoft.Extensions.Configuration.UserSecrets -Version 11.0.1
+Install-Package Microsoft.Extensions.Logging.Console -Version 11.0.1
 ```
 
 | Package | Why |
@@ -126,7 +126,7 @@ dotnet user-secrets set "AzureOpenAI:Key" "YOUR-KEY"
 ```
 
 For the full Visual Studio flow, see:
-[Manage user secrets with Visual Studio](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0&tabs=windows%2Cpowershell#manage-user-secrets-with-visual-studio).
+[Manage user secrets with Visual Studio](https://learn.microsoft.com/aspnet/core/security/app-secrets#manage-user-secrets-with-visual-studio).
 
 ## Step 4: Write the code
 

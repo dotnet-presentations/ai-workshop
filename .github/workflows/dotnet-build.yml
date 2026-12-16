@@ -117,13 +117,6 @@ jobs:
         with:
           global-json-file: global.json
 
-      # Remove after #769 retargets the runner and both servers to net11.0.
-      - name: Install transitional .NET 10 runtime
-        shell: bash
-        run: |
-          curl --fail --silent --show-error --location https://dot.net/v1/dotnet-install.sh --output "$RUNNER_TEMP/dotnet-install.sh"
-          bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --runtime dotnet --install-dir "$DOTNET_ROOT" --no-path --skip-non-versioned-files
-
       - name: Show selected SDK
         run: dotnet --version
 

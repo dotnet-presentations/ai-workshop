@@ -31,6 +31,7 @@ have been validated together.
 | `Microsoft.Bcl.Memory` 10.0.12 | Part 11 GenAiLab web app | Promotes the transitive dependency brought in by tokenizer packages above a version with a high-severity advisory. | A restore without the direct reference resolves a non-vulnerable version. A newer safe patch may replace 10.0.12 after affected builds remain warning-free. |
 | `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 | Part 3 MEDI checkpoint; both Part 9 Products projects; Part 4 Docker-free instructions | Promotes the native SQLite bundle above the vulnerable transitive version used by SqliteVec or the local template path. | The parent packages resolve a non-vulnerable native bundle without the override. A newer safe patch is allowed after local SQLite and vector-search behavior is tested. |
 | `Microsoft.OpenApi` 2.13.1 | Both Part 9 Products projects | Originally added as a security override. `Microsoft.AspNetCore.OpenApi` 10.0.x requires `Microsoft.OpenApi` below 3.0, so keep the override on the 2.x line. Updating only this package to 3.x produces `NU1608` and source-generator compile errors. | The selected `Microsoft.AspNetCore.OpenApi` version supports 3.x, or its transitive dependency is safe enough to remove the direct reference. Update the start and completed snapshots together. |
+| `Microsoft.Extensions.VectorData.Abstractions` resolved 10.1.0 | Part 3 MEDI checkpoint with SqliteVec 1.74.0-preview | SqliteVec's search implementation requires `VectorSearchOptions<T>.OldFilter`. Promoting the abstractions to 11.0.1 in an experimental combined MEDI/agent graph compiled but threw `MissingMethodException` during search. The separate Part 3 graph passes ingestion and search on 10.1.0. | Update the connector and vector abstractions together and run actual SQLite ingestion/search; do not copy Part 8's transitive vector version into Part 3. |
 
 The versions above are the currently verified safe versions, not permanent maximums.
 For a security override, prefer the smallest update that keeps the graph free of
@@ -42,10 +43,22 @@ known advisories and preserves the lab behavior.
 | --- | --- | --- | --- |
 | Aspire 13.6.5 packages and AppHost SDK | Parts 4, 10, and 11 GenAiLab progression | The pinned template emits mixed versions; the attendee steps align them to a security-patched set. Keep the SDK and Aspire packages aligned across the progression. | Update the Part 4 commands, Part 10 provider commands, Part 11 snapshot, and instructor template notes together. Test local orchestration and deployment configuration. |
 | Aspire AppHost SDK 13.6.5 | Part 9 `eShopLite-start` and `eShopLite` | This security-patched baseline is aligned with the rest of the workshop. The start and answer projects must remain equivalent before AI changes are applied. | Update both AppHost projects together, confirm the starting application still matches the lab, and run the completed AI flows. |
-| `mcpserver` template and `ModelContextProtocol` 2.4.1 | Parts 5 and 6 MCP servers and protocol tests | The `mcpserver` project template is included in the .NET 10 SDK (10.0.9+) and emits `ModelContextProtocol` 2.x. Part 5 aligns the scaffold with the version used by both servers and the `ModelContextProtocol.Core` test client. | Re-scaffold Part 5 with the SDK template, compare packaging and metadata, then build and exercise both stdio servers with a compatible client. Keep the registry schema tied to the template and registry specification rather than the SDK protocol version. |
+| `mcpserver` template and `ModelContextProtocol` 2.4.1 | Parts 5 and 6 MCP servers and protocol tests | SDK 11.0.101 emits `net11.0`, Hosting 11.0.1, and MCP 2.1.0. Part 5 explicitly promotes MCP to 2.4.1, matching Part 6 and the `ModelContextProtocol.Core` test client. Packaging and the 2025-10-17 registry schema remain template-derived. | Re-scaffold Part 5 with the SDK template, compare packaging and metadata, then build and exercise both stdio servers with a compatible client. Keep the registry schema tied to the template and registry specification rather than the SDK protocol version. |
+| `Microsoft.Extensions.AI` / `.OpenAI` 11.0.1 and `Microsoft.Agents.AI` 1.29.0 | Parts 2, 3, and 8, including both Part 3 verifiers | Agent Framework 1.29.0 requires Extensions.AI 11.0.1. Keep the core and OpenAI adapter aligned across this progression; the adapter resolves OpenAI 2.15.0 alongside Azure.AI.OpenAI 2.1.0. | Evaluate the full dependency graph and compile the README snippets. Exercise streaming, typed summaries, ingestion/retrieval, agent sessions, and tool invocation before changing the set. |
 | `Microsoft.Extensions.DataIngestion*` previews | Part 3 MEDI checkpoint and Part 11 GenAiLab | These packages are prerelease and their APIs follow the template's ingestion pipeline. Different parts may intentionally reflect different tested template states. | Re-run the relevant template or checkpoint flow, reconcile API changes, and update instructions and snapshots together. Do not normalize versions across parts solely for consistency. |
 | `Aspire.Azure.AI.OpenAI` preview | Part 11 GenAiLab | No stable package exists for the template integration used by this snapshot, and its compatibility is tied to the GenAiLab Aspire set. | Validate against the current AI Web Chat template and the complete GenAiLab dependency set before changing it. |
 | `Microsoft.SemanticKernel.Connectors.SqliteVec` preview | Parts 3 and 9 | The workshop relies on prerelease vector-store APIs and on its SQLite transitive graph. | Validate compilation, ingestion/search behavior, and the SQLite security override before changing it. |
+
+Part 3 deliberately retains DataIngestion and Markdig
+`10.10.0-preview.1.26459.2`, SqliteVec `1.74.0-preview`, and tokenizer data
+`2.0.1` on `net11.0`. Their dependency metadata permits the promoted AI
+abstractions, and credential-free ingestion/search with fixture embeddings
+passes using the existing reader/chunker/writer APIs. This is not a live Foundry
+retrieval test. Do not
+equate the package major version with the target framework or adopt a newer
+ingestion preview merely to match it. Preserve the Memory and SQLite security
+overrides; their removal is not part of this migration. Part 11's ingestion
+baseline remains independently owned by the GenAiLab migration.
 
 ## Versions that are not protected pins
 

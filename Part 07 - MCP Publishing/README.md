@@ -229,7 +229,8 @@ generates simulated values and always reports temperatures in Celsius.
 
 ## Requirements
 
-- .NET 10.0 or higher
+- .NET 11 SDK to build from source or use `dnx`
+- No shared .NET runtime is required by the self-contained platform executables
 - MCP-compatible client (VS Code with Copilot, Visual Studio, etc.)
 
 ## License
@@ -616,10 +617,10 @@ steps:
 
 ```dockerfile
 # Dockerfile for containerized MCP server
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS base
+FROM mcr.microsoft.com/dotnet/runtime:11.0 AS base
 WORKDIR /app
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY ["MyMcpServer.csproj", "."]
 RUN dotnet restore "MyMcpServer.csproj"
@@ -627,7 +628,7 @@ COPY . .
 RUN dotnet build "MyMcpServer.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "MyMcpServer.csproj" -c Release -o /app/publish
+RUN dotnet publish "MyMcpServer.csproj" -c Release -o /app/publish --self-contained false -p:PublishSingleFile=false
 
 FROM base AS final
 WORKDIR /app

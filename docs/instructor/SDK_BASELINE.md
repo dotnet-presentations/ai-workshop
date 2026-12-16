@@ -20,12 +20,13 @@ Use Visual Studio 2026 **18.12 or later**, or VS Code with C# Dev Kit and the
 selected SDK. The [.NET SDK/Visual Studio support matrix](https://learn.microsoft.com/dotnet/core/porting/versioning-sdk-msbuild-vs#targeting-and-support-rules)
 distinguishes loading an SDK from supporting its newest target framework.
 
-SDK selection is not a framework migration. The existing snapshots still
-target `net10.0` during the transition. CI installs a temporary .NET 10 runtime
-for the MCP verification runner and servers; local setup and dev containers
-include the .NET 10 ASP.NET Core runtime for the web snapshots as well.
-Remove these bridges when their consuming projects target `net11.0`; do not
-enable major-version runtime roll-forward as a substitute.
+SDK selection is not a framework migration. Parts 2, 3, 5, 6, and 8, both Part 3
+checkpoint verifiers, and the MCP runner now target `net11.0`. The MCP CI job no
+longer installs a .NET 10 runtime. Parts 9 and 11 still target `net10.0` during
+their separate migrations; local setup and dev containers retain the .NET 10
+ASP.NET Core runtime for those web snapshots. Remove that bridge only when its
+consuming projects migrate; do not enable major-version runtime roll-forward as
+a substitute.
 
 ## Ownership and landing sequence
 

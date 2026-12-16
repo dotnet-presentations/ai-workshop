@@ -16,10 +16,11 @@ Get up to speed quickly with AI app building in .NET. This workshop covers AI ap
 
 > [!IMPORTANT]
 > **.NET 11 is the primary workshop path.** The SDK and CI foundation has moved
-> to .NET 11; the committed snapshots temporarily still target `net10.0` while
-> the lab and Aspire migrations are completed. During this transition, also
-> install the [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
-> to run those snapshots. A successful build with the .NET 11 SDK does not mean
+> to .NET 11, as have the console, RAG, MCP, and agent snapshots in Parts 2, 3,
+> 5, 6, and 8. The Part 9 and Part 11 web snapshots temporarily still target
+> `net10.0` while their Aspire migrations are completed. To run those web snapshots,
+> also install the [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+> A successful build with the .NET 11 SDK does not mean
 > the entire attendee journey has been migrated. See the [baseline and migration boundaries](docs/instructor/SDK_BASELINE.md).
 
 ### .NET 10 fallback for restricted environments

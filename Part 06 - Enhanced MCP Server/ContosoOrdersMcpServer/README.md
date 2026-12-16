@@ -12,6 +12,8 @@ the ContosoOrders business system.
 
 ## Run locally
 
+Use the .NET 11 SDK selected by the workshop's `global.json`. This package is
+framework-dependent and requires the .NET 11 runtime on the consumer's machine.
 Run the server from the project directory:
 
 ```powershell

@@ -615,6 +615,15 @@ steps:
 
 ### Container Distribution
 
+Create a `.dockerignore` beside the Dockerfile so the earlier pack output and
+local build files are not sent to Docker or copied over the container's restore
+output:
+
+```text
+bin/
+obj/
+```
+
 ```dockerfile
 # Dockerfile for containerized MCP server
 FROM mcr.microsoft.com/dotnet/runtime:11.0 AS base

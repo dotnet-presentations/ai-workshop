@@ -143,7 +143,7 @@ was upgraded.
 | Search key type | Corrected both record metadata and collection dependency; live connector behavior remains untested |
 | Reader, ingestion pipeline and ServiceDefaults source | Match the new template, ignoring encoding/newline differences |
 | Blazor JS interop | Adopted the new template's JSDisconnectedException guard; the older code failed the .NET 11 warning-as-error build with BL0016 |
-| DOMPurify | Initially reconciled template 3.4.13; review follow-up replaces it with upstream 3.4.18, as described below |
+| DOMPurify | Retain template-supplied 3.4.13; the reviewed defect is explicitly deferred to a verified template update, as described below |
 | Other JavaScript | Compared executable contents after excluding signature blocks; existing signed app, chat modules and marked distribution retained because drift was signing-only |
 | Launch settings / secrets identifiers / solution IDs | Preserved existing snapshot values rather than copying random scaffold identifiers or ports |
 
@@ -159,24 +159,37 @@ During in-place sanitization this could also prevent neutralization of a removed
 subtree. The chat app uses string sanitization, not `IN_PLACE`; no app-specific
 exploit was established.
 
-Replaced the vendor module with unmodified upstream 3.4.18 rather than maintaining
-a local sanitizer patch. The npm archive's SHA-512 integrity matched registry
-metadata, and the Part 4 download command produced an identical module.
-This is an intentional exception to raw template parity. Part 4 instructions,
-Part 11 provenance, and instructor notes now record the override.
+Initially tested an unmodified upstream 3.4.18 replacement. The npm archive's
+SHA-512 integrity matched registry metadata, and a CDN download produced an
+identical module. That repair and its attendee update step were subsequently
+removed because a separately maintained sanitizer upgrade is outside the
+workshop's teaching goals and the affected in-place cleanup path is not used.
 
-Ran `node --test tests/DomPurifyTests/dompurify.test.mjs` with headless Edge.
+Attendees and the snapshot now both keep the template's bundled 3.4.13 module,
+version README, and license. No separate vendor override, DOMPurify test harness,
+or dedicated CI job remains. This defers the known defect; it does not fix it or
+establish that the bundled version is safe for every use. The
+[instructor notes](../instructor/AICHATWEB_TEMPLATE_NOTES.md#dompurify-limitation-and-maintainer-follow-up)
+document the known limitation and the follow-up to verify a corrected template's
+generated module before advancing the coordinated pin. No attendee-facing failure
+from the specific defect was demonstrated. No new template release or live AI
+validation is implied.
+
+During the investigation, ran
+`node --test tests/DomPurifyTests/dompurify.test.mjs` with headless Edge.
 The three bookkeeping/subtree regression cases failed against 3.4.13 and passed
 against 3.4.18, including named-property isolation enabled and disabled. A fourth
-case checks that the chat app's `KEEP_CONTENT: false` string-sanitization path
-preserves formatting and strips unsafe content.
-The patched snapshot also restored and built in Release with zero warnings in
-a fresh scratch copy, and its transitive NuGet audit reported no known
-vulnerabilities on the configured sources. Markdown lint and changed-file link
-checks passed. CI now runs the browser regressions on vendor or test changes;
-that Linux job was not run locally.
+case checked that the chat app's `KEEP_CONTENT: false` string-sanitization path
+preserved formatting and stripped unsafe content with 3.4.18. These are historical
+investigation results, not passing regression claims for the retained 3.4.13
+module. The temporary test files and CI job were removed with the override.
+The trial patched snapshot also restored and built in Release with zero warnings
+in a fresh scratch copy, and its transitive NuGet audit reported no known
+vulnerabilities on the configured sources. That NuGet audit does not assess the
+vendored JavaScript defect. The original template-aligned snapshot's build
+evidence is recorded above.
 
-The test runner has no npm dependencies; npm installation was unavailable due
+The temporary test runner had no npm dependencies; npm installation was unavailable due
 to the configured feed's remote-package restriction and a public-registry TLS
 failure. These local DOM checks do not expand the deferred AI/deployment scope.
 

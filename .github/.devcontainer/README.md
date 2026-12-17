@@ -65,8 +65,10 @@ Attendees prohibited from using .NET 11 should use the
 with its matching container configuration and instructions.
 
 Aspire is not a .NET workload. These configurations do not install the Aspire
-17 CLI bundle; its installation and lab-specific template versions belong to
-the Part 9 and Parts 4, 10, and 11 migration work. Follow the relevant lab
+17 CLI bundle. Before running Part 9, install CLI 17.0.1 inside the container
+using the [macOS/Linux command in Part 1](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
+Part 9 now targets .NET 11; the temporary .NET 10 runtime remains for Part 11.
+The Parts 4, 10, and 11 template/CLI migration is separate. Follow the relevant lab
 instructions rather than running `dotnet workload update` to obtain Aspire.
 See the [migration boundaries](../../docs/instructor/SDK_BASELINE.md).
 

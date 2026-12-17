@@ -25,9 +25,10 @@ Before starting, ensure you have:
 <!-- -->
 
 > [!NOTE]
-> The SDK baseline is moving ahead of the lab migrations. Until the snapshots
-> have been retargeted, also install the [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
-> to run their `net10.0` applications. This does not require the .NET 10 SDK.
+> Part 11 still targets `net10.0` during its separate migration. Also install the
+> [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+> if you will run that snapshot. Part 9 now targets .NET 11.
+> This does not require the .NET 10 SDK.
 > The [instructor baseline notes](../docs/instructor/SDK_BASELINE.md) track this
 > temporary requirement.
 
@@ -118,6 +119,39 @@ band or major version. Installing only a newer feature band is not sufficient.
 
 > [!NOTE]
 > The AI Web Chat template (`dotnet new aichatweb`) is installed and validated later, in the module where it is first used.
+
+### Aspire CLI for Part 9
+
+Part 9 requires the **Aspire CLI 17.0.1 bundle** in addition to the .NET SDK.
+It supplies the dashboard and orchestration tools even though this lab does not
+use containers. Aspire is not a .NET workload.
+
+On Windows, run in PowerShell:
+
+```powershell
+Invoke-WebRequest https://aspire.dev/install.ps1 -OutFile "$env:TEMP\aspire-install.ps1"
+& "$env:TEMP\aspire-install.ps1" -Version 17.0.1
+```
+
+On macOS or Linux:
+
+```bash
+curl -fsSL https://aspire.dev/install.sh | bash -s -- --version 17.0.1
+```
+
+Reopen your terminal, then verify:
+
+```text
+aspire --version
+```
+
+The version should start with `17.0.1`; a `+` commit suffix is normal.
+The first AppHost build/run may download the matching bundle components, so
+complete this setup with internet access before the workshop. If bundle setup
+fails, resolve the reported installation/download error rather than disabling
+the bundle or suppressing Aspire warnings.
+See the [official CLI installation guide](https://aspire.dev/get-started/install-cli/)
+for other installation options.
 
 ## Step 2: (Optional) Create a GitHub Account
 

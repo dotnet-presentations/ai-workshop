@@ -29,8 +29,7 @@ have been validated together.
 | --- | --- | --- | --- |
 | `Microsoft.Bcl.Memory` 10.0.12 | Part 3 MEDI checkpoint | Promotes the transitive dependency brought in by tokenizer packages above a version with a high-severity advisory. | A restore without the direct reference resolves a non-vulnerable version. A newer safe patch may replace 10.0.10 after affected builds remain warning-free. |
 | `Microsoft.Bcl.Memory` 10.0.12 | Part 11 GenAiLab web app | Promotes the transitive dependency brought in by tokenizer packages above a version with a high-severity advisory. | A restore without the direct reference resolves a non-vulnerable version. A newer safe patch may replace 10.0.12 after affected builds remain warning-free. |
-| `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 | Part 3 MEDI checkpoint; both Part 9 Products projects; Part 4 Docker-free instructions | Promotes the native SQLite bundle above the vulnerable transitive version used by SqliteVec or the local template path. | The parent packages resolve a non-vulnerable native bundle without the override. A newer safe patch is allowed after local SQLite and vector-search behavior is tested. |
-| `Microsoft.OpenApi` 2.13.1 | Both Part 9 Products projects | Originally added as a security override. `Microsoft.AspNetCore.OpenApi` 10.0.x requires `Microsoft.OpenApi` below 3.0, so keep the override on the 2.x line. Updating only this package to 3.x produces `NU1608` and source-generator compile errors. | The selected `Microsoft.AspNetCore.OpenApi` version supports 3.x, or its transitive dependency is safe enough to remove the direct reference. Update the start and completed snapshots together. |
+| `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 | Part 3 MEDI checkpoint; both Part 9 Products projects; Part 4 Docker-free instructions | Pins the verified native SQLite baseline for the preview connector and local template paths. Part 9's EF Core 11 already resolves this version; its paired direct references keep the baseline explicit. | The parent packages resolve a non-vulnerable native bundle without the override. A newer safe patch is allowed after local SQLite and vector-search behavior is tested. |
 | `Microsoft.Extensions.VectorData.Abstractions` resolved 10.1.0 | Part 3 MEDI checkpoint with SqliteVec 1.74.0-preview | SqliteVec's search implementation requires `VectorSearchOptions<T>.OldFilter`. Promoting the abstractions to 11.0.1 in an experimental combined MEDI/agent graph compiled but threw `MissingMethodException` during search. The separate Part 3 graph passes ingestion and search on 10.1.0. | Update the connector and vector abstractions together and run actual SQLite ingestion/search; do not copy Part 8's transitive vector version into Part 3. |
 
 The versions above are the currently verified safe versions, not permanent maximums.
@@ -42,7 +41,8 @@ known advisories and preserves the lab behavior.
 | Dependency set | Scope | Constraint | Revisit procedure |
 | --- | --- | --- | --- |
 | Aspire 13.6.5 packages and AppHost SDK | Parts 4, 10, and 11 GenAiLab progression | The pinned template emits mixed versions; the attendee steps align them to a security-patched set. Keep the SDK and Aspire packages aligned across the progression. | Update the Part 4 commands, Part 10 provider commands, Part 11 snapshot, and instructor template notes together. Test local orchestration and deployment configuration. |
-| Aspire AppHost SDK 13.6.5 | Part 9 `eShopLite-start` and `eShopLite` | This security-patched baseline is aligned with the rest of the workshop. The start and answer projects must remain equivalent before AI changes are applied. | Update both AppHost projects together, confirm the starting application still matches the lab, and run the completed AI flows. |
+| `Aspire.Hosting.AppHost` / `Aspire.Hosting.Dotnet` and Aspire CLI 17.0.1 | Part 9 `eShopLite-start` and `eShopLite` | Both AppHosts use `Microsoft.NET.Sdk`, explicit hosting packages, the CLI bundle, and path-based `AddDotnetProject` resources. Keep packages and the documented/CI CLI version aligned. The start and answer projects must remain equivalent before AI changes. | Update both AppHosts, Part 1 CLI setup, Part 9 instructions, and the Part 9 CI installation together. Build both complete solutions and exercise orchestration and AI flows. An AppHost-only build no longer compiles the service projects. |
+| ASP.NET Core OpenAPI / EF Core SQLite 11.0.1; Extensions.AI / Http.Resilience / ServiceDiscovery 11.0.1 | Both Part 9 solutions on `net11.0`; AI packages only in the answer key | Shared infrastructure versions remain aligned across start and answer. Keep the starting store free of AI dependencies. | Update the paired projects and Part 9 package commands together; validate catalog seeding, keyword search, vector indexing/search, and grounded answers. |
 | `mcpserver` template and `ModelContextProtocol` 2.4.1 | Parts 5 and 6 MCP servers and protocol tests | SDK 11.0.101 emits `net11.0`, Hosting 11.0.1, and MCP 2.1.0. Part 5 explicitly promotes MCP to 2.4.1, matching Part 6 and the `ModelContextProtocol.Core` test client. Packaging and the 2025-10-17 registry schema remain template-derived. | Re-scaffold Part 5 with the SDK template, compare packaging and metadata, then build and exercise both stdio servers with a compatible client. Keep the registry schema tied to the template and registry specification rather than the SDK protocol version. |
 | `Microsoft.Extensions.AI` / `.OpenAI` 11.0.1 and `Microsoft.Agents.AI` 1.29.0 | Parts 2, 3, and 8, including both Part 3 verifiers | Agent Framework 1.29.0 requires Extensions.AI 11.0.1. Keep the core and OpenAI adapter aligned across this progression; the adapter resolves OpenAI 2.15.0 alongside Azure.AI.OpenAI 2.1.0. | Evaluate the full dependency graph and compile the README snippets. Exercise streaming, typed summaries, ingestion/retrieval, agent sessions, and tool invocation before changing the set. |
 | `Microsoft.Extensions.DataIngestion*` previews | Part 3 MEDI checkpoint and Part 11 GenAiLab | These packages are prerelease and their APIs follow the template's ingestion pipeline. Different parts may intentionally reflect different tested template states. | Re-run the relevant template or checkpoint flow, reconcile API changes, and update instructions and snapshots together. Do not normalize versions across parts solely for consistency. |
@@ -59,6 +59,22 @@ equate the package major version with the target framework or adopt a newer
 ingestion preview merely to match it. Preserve the Memory and SQLite security
 overrides; their removal is not part of this migration. Part 11's ingestion
 baseline remains independently owned by the GenAiLab migration.
+
+Part 9 retains SqliteVec `1.74.0-preview` and its resolved
+`Microsoft.Extensions.VectorData.Abstractions` `10.1.0`; retargeting to `net11.0`
+does not require promoting that abstraction. Do not copy a newer vector version
+from an unrelated agent graph without testing real SQLite ingestion and search.
+Both Products projects retain the explicit SQLite bundle `3.0.5` baseline.
+EF Core SQLite `11.0.1` also requires that version transitively, so the direct
+reference no longer promotes EF Core's version; it keeps the paired snapshot
+baseline explicit alongside the preview vector connector.
+
+The former Part 9 `Microsoft.OpenApi` `2.13.1` override and 2.x boundary were
+removed in the .NET 11 migration. `Microsoft.AspNetCore.OpenApi` `11.0.1`
+requires `[3.11.0, 4.0.0)` and resolves `Microsoft.OpenApi` `3.11.0` without a
+direct override. Review that resolved graph and the generated OpenAPI endpoint
+when updating it; do not restore the incompatible 2.x pin. GenAiLab's independent
+dependency constraints are unchanged.
 
 ## Versions that are not protected pins
 

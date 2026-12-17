@@ -98,6 +98,14 @@ jobs:
       - name: Show selected SDK
         run: dotnet --version
 
+      - name: Install Aspire CLI bundle for Part 9
+        if: startsWith(matrix.solution, 'Part 09 - ')
+        run: |
+          curl -fsSL https://aspire.dev/install.sh -o "$RUNNER_TEMP/aspire-install.sh"
+          bash "$RUNNER_TEMP/aspire-install.sh" --version 17.0.1 --install-path "$RUNNER_TEMP/aspire-cli" --skip-path
+          echo "$RUNNER_TEMP/aspire-cli" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/aspire-cli/aspire" --version
+
       - name: Restore dependencies
         run: dotnet restore "${{ matrix.solution }}" -warnaserror
 

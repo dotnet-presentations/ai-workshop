@@ -17,9 +17,11 @@ Get up to speed quickly with AI app building in .NET. This workshop covers AI ap
 > [!IMPORTANT]
 > **.NET 11 is the primary workshop path.** The SDK and CI foundation has moved
 > to .NET 11, as have the console, RAG, MCP, and agent snapshots in Parts 2, 3,
-> 5, 6, and 8. The Part 9 and Part 11 web snapshots temporarily still target
-> `net10.0` while their Aspire migrations are completed. To run those web snapshots,
-> also install the [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+> 5, 6, and 8. Both Part 9 web snapshots now target .NET 11 and require the
+> [Aspire CLI 17.0.1 bundle](Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
+> The Part 11 snapshot temporarily still targets `net10.0` during its separate
+> migration. To run it, also install the
+> [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 > A successful build with the .NET 11 SDK does not mean
 > the entire attendee journey has been migrated. See the [baseline and migration boundaries](docs/instructor/SDK_BASELINE.md).
 

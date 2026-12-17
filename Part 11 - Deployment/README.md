@@ -26,6 +26,7 @@ Azure Container Apps and uses managed Azure AI Search for its vector index.
 includes the production preparation from Part 10:
 
 - workshop-pinned compatible package versions
+- DOMPurify 3.4.18, including Part 4's upstream sanitizer fix
 - `AddConnectionString("openai")` for your existing Azure OpenAI resource
 - `gpt-5-mini` as the chat deployment
 - Azure AI Search instead of the local Qdrant container

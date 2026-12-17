@@ -143,13 +143,42 @@ was upgraded.
 | Search key type | Corrected both record metadata and collection dependency; live connector behavior remains untested |
 | Reader, ingestion pipeline and ServiceDefaults source | Match the new template, ignoring encoding/newline differences |
 | Blazor JS interop | Adopted the new template's JSDisconnectedException guard; the older code failed the .NET 11 warning-as-error build with BL0016 |
-| DOMPurify | Reconciled the template-supplied 3.4.13 distribution and version README; retained license; Node syntax check passed |
+| DOMPurify | Initially reconciled template 3.4.13; review follow-up replaces it with upstream 3.4.18, as described below |
 | Other JavaScript | Compared executable contents after excluding signature blocks; existing signed app, chat modules and marked distribution retained because drift was signing-only |
 | Launch settings / secrets identifiers / solution IDs | Preserved existing snapshot values rather than copying random scaffold identifiers or ports |
 
 The dependency policy, template notes, attendee READMEs, shared setup links,
 dev-container template pins, and CI CLI installation now describe this same
 configuration. The old Part 1 CLI anchor is retained for existing Part 9 links.
+
+### Review follow-up: DOMPurify removal bookkeeping
+
+PR review identified a defect in the template's DOMPurify 3.4.13:
+allowed-attribute rewriting could pop an unrelated entry from `DOMPurify.removed`.
+During in-place sanitization this could also prevent neutralization of a removed
+subtree. The chat app uses string sanitization, not `IN_PLACE`; no app-specific
+exploit was established.
+
+Replaced the vendor module with unmodified upstream 3.4.18 rather than maintaining
+a local sanitizer patch. The npm archive's SHA-512 integrity matched registry
+metadata, and the Part 4 download command produced an identical module.
+This is an intentional exception to raw template parity. Part 4 instructions,
+Part 11 provenance, and instructor notes now record the override.
+
+Ran `node --test tests/DomPurifyTests/dompurify.test.mjs` with headless Edge.
+The three bookkeeping/subtree regression cases failed against 3.4.13 and passed
+against 3.4.18, including named-property isolation enabled and disabled. A fourth
+case checks that the chat app's `KEEP_CONTENT: false` string-sanitization path
+preserves formatting and strips unsafe content.
+The patched snapshot also restored and built in Release with zero warnings in
+a fresh scratch copy, and its transitive NuGet audit reported no known
+vulnerabilities on the configured sources. Markdown lint and changed-file link
+checks passed. CI now runs the browser regressions on vendor or test changes;
+that Linux job was not run locally.
+
+The test runner has no npm dependencies; npm installation was unavailable due
+to the configured feed's remote-package restriction and a public-registry TLS
+failure. These local DOM checks do not expand the deferred AI/deployment scope.
 
 ## Issues and limitations
 

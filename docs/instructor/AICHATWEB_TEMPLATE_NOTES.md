@@ -147,8 +147,20 @@ around module import. Carry that change into the snapshot: .NET 11 reports
 `BL0016` for the older unguarded interop call. Auto-scroll and auto-resize
 JavaScript modules must remain present.
 
-The new template also supplies DOMPurify 3.4.13 instead of 3.2.4; its distributed
-module and version README are copied together, retaining the upstream license.
+The new template supplies DOMPurify 3.4.13 instead of 3.2.4. Part 4 deliberately
+replaces it with the unmodified upstream **3.4.18** distribution, and the Part 11
+snapshot carries the same module and updated version README, retaining the
+upstream license. In 3.4.13, an allowed-attribute rewrite unconditionally pops
+`DOMPurify.removed`, even when that rewrite did not first remove an attribute.
+This can lose an unrelated removal record and skip detached-subtree cleanup
+with `IN_PLACE`. The patch pairs that pop with a successfully recreated named
+property. Do not restore the older module during template reconciliation.
+
+The [browser regressions](../../tests/DomPurifyTests/README.md) reproduce the
+bookkeeping and subtree-cleanup failures against 3.4.13 and pass against 3.4.18.
+They also check the chat app's string-sanitization options; the app itself does
+not use `IN_PLACE`.
+
 Other JavaScript differences were signing-block refreshes, not executable-code
 changes, and the snapshot retains those existing signed files.
 

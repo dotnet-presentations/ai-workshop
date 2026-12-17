@@ -97,7 +97,7 @@ This generates a solution with three projects:
 > is not ready to talk to the workshop's Azure OpenAI resource, and running it
 > first produces a confusing *Azure provisioning* prompt rather than a useful error.
 
-Four things need to change:
+Before running, make these updates:
 
 | # | Change | File |
 | --- | --- | --- |
@@ -105,6 +105,7 @@ Four things need to change:
 | 2.2 | Use the deployment name your resource actually has | `GenAiLab.Web/Program.cs` |
 | 2.3 | Store the connection string | user secrets on `GenAiLab.AppHost` |
 | 2.4 | Align the Aspire packages | project files |
+| 2.5 | Update the browser sanitizer and build | DOMPurify module |
 
 ### 2.1 Point the AppHost at your existing Azure OpenAI resource
 
@@ -300,7 +301,19 @@ dotnet add GenAiLab.Web package Aspire.Qdrant.Client --version 17.0.1
 dotnet add GenAiLab.Web package CommunityToolkit.VectorData.Qdrant --version 1.0.1
 ```
 
-### 2.5 Check it compiles
+### 2.5 Update the browser sanitizer and build
+
+The pinned template includes DOMPurify 3.4.13. Replace its browser sanitizer
+with the upstream 3.4.18 patch, which fixes removal bookkeeping during attribute
+rewriting. From the `GenAiLab` folder:
+
+```bash
+curl --fail --location "https://cdn.jsdelivr.net/npm/dompurify@3.4.18/dist/purify.es.mjs" --output "GenAiLab.Web/wwwroot/lib/dompurify/dist/purify.es.mjs"
+```
+
+Update the adjacent `dompurify/README.md` version to `3.4.18`, keeping its upstream
+URL and license notice. This is the sanitizer version included in the Part 11
+snapshot; do not copy the older template module back over it.
 
 From the `GenAiLab` folder:
 
@@ -548,6 +561,10 @@ and paste:
 ```bash
 dotnet add GenAiLab package SQLitePCLRaw.bundle_e_sqlite3 --version 3.0.5
 ```
+
+Also apply the sanitizer fix from [Step 2.5](#25-update-the-browser-sanitizer-and-build),
+using `GenAiLab/wwwroot/lib/dompurify/dist/purify.es.mjs` as the download output path
+for this single-project layout. Update its adjacent version README to `3.4.18`.
 
 ### Run it
 

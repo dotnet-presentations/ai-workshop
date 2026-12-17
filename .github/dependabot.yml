@@ -86,7 +86,8 @@ updates:
     groups:
       part9-aspire-baseline:
         patterns:
-          - "Aspire.AppHost.Sdk"
+          - "Aspire.Hosting.AppHost"
+          - "Aspire.Hosting.Dotnet"
       protected-dependencies:
         patterns:
           - "Microsoft.OpenApi"
@@ -97,7 +98,8 @@ updates:
         patterns:
           - "*"
         exclude-patterns:
-          - "Aspire.AppHost.Sdk"
+          - "Aspire.Hosting.AppHost"
+          - "Aspire.Hosting.Dotnet"
           - "Microsoft.OpenApi"
           - "Microsoft.SemanticKernel.Connectors.SqliteVec"
           - "SQLitePCLRaw.bundle_e_sqlite3"
@@ -108,17 +110,14 @@ updates:
         patterns:
           - "*"
         exclude-patterns:
-          - "Aspire.AppHost.Sdk"
+          - "Aspire.Hosting.AppHost"
+          - "Aspire.Hosting.Dotnet"
           - "Microsoft.OpenApi"
           - "Microsoft.SemanticKernel.Connectors.SqliteVec"
           - "SQLitePCLRaw.bundle_e_sqlite3"
         update-types:
           - "minor"
           - "patch"
-    ignore:
-      - dependency-name: "Microsoft.OpenApi"
-        update-types:
-          - "version-update:semver-major"
     open-pull-requests-limit: 10
 
   # Part 11 is the committed endpoint of the Parts 4, 10, and 11 template flow.

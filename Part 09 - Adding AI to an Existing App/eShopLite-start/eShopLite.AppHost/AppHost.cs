@@ -1,8 +1,8 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var products = builder.AddProject<Projects.Products>("products");
+var products = builder.AddDotnetProject("products", "../Products/Products.csproj");
 
-builder.AddProject<Projects.Store>("store")
+builder.AddDotnetProject("store", "../Store/Store.csproj")
     .WithReference(products)
     .WaitFor(products)
     .WithExternalHttpEndpoints();

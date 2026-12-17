@@ -4,6 +4,12 @@
 >
 > **Prerequisites**: [Part 3: Add RAG](../Part%2003%20-%20Add%20RAG/README.md) for embeddings and semantic search. [Part 8: Agent Framework Basics](../Part%2008%20-%20Agent%20Framework%20Basics/README.md) is helpful background but not required.
 
+Use the repository-selected **.NET 11 SDK** and install the **Aspire CLI 17.0.1
+bundle** using [Part 1's CLI setup](../Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
+Run `dotnet --version` from the checkout and `aspire --version` before starting.
+Both snapshots target `net11.0` and use Aspire 17.0.1. No Docker or Podman is
+required, including for the Aspire dashboard.
+
 ## Overview
 
 Everything so far started from an empty folder. Real work rarely does. You have an application in production, it has a database, a search box, and a team that depends on it, and the question is where AI fits into that.
@@ -44,6 +50,9 @@ cd "Part 09 - Adding AI to an Existing App/eShopLite-start"
 code .
 ```
 
+Run the command blocks below from this solution directory. Blocks that enter a
+project directory return here with `cd ..`.
+
 Five projects, none of which reference an AI package yet:
 
 | Project | What it does |
@@ -53,6 +62,15 @@ Five projects, none of which reference an AI package yet:
 | `Store` | A Blazor storefront that calls the API over HTTP |
 | `eShopLite.AppHost` | The Aspire host that runs both and wires up service discovery |
 | `eShopLite.ServiceDefaults` | Health checks, telemetry, and resilience defaults |
+
+The AppHost registers the `products` and `store` projects by path with Aspire
+17's `AddDotnetProject`. It builds the services when you run it. To check the
+whole snapshot yourself, build the solution rather than only the AppHost:
+
+```bash
+dotnet restore eShopLite.slnx -warnaserror
+dotnet build eShopLite.slnx -c Release --no-restore -warnaserror
+```
 
 The two files worth reading before you change anything:
 
@@ -95,16 +113,18 @@ Keyword search is still the right tool when a shopper knows the product name. Yo
 
 ```bash
 cd Products
-dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Extensions.AI --version 10.11.1
-dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
-dotnet add package Microsoft.SemanticKernel.Connectors.SqliteVec --prerelease
+dotnet add package Azure.AI.OpenAI --version 2.1.0
+dotnet add package Microsoft.Extensions.AI --version 11.0.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 11.0.1
+dotnet add package Microsoft.SemanticKernel.Connectors.SqliteVec --version 1.74.0-preview
+cd ..
 ```
 
-The `Microsoft.Extensions.AI` versions match the .NET 10 workshop snapshot.
-Leave the project's `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 and `Microsoft.OpenApi`
-2.13.1 references in place. They address security and compatibility requirements
-unrelated to the AI features.
+The `Microsoft.Extensions.AI` versions match the .NET 11 workshop snapshot.
+Leave the project's `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 reference in place.
+It records the native SQLite baseline shared by the starting and completed app.
+ASP.NET Core OpenAPI 11.0.1 now brings in a compatible `Microsoft.OpenApi` 3.x
+version; do not add the old 2.13.1 override.
 
 `SqliteVec` gives you a vector store in a local file. No container, no service to run.
 
@@ -221,6 +241,7 @@ dotnet user-secrets set "AzureOpenAI:Key" "YOUR-KEY"
 cd ../Store
 dotnet user-secrets set "AzureOpenAI:Endpoint" "https://YOUR-RESOURCE.openai.azure.com/"
 dotnet user-secrets set "AzureOpenAI:Key" "YOUR-KEY"
+cd ..
 ```
 
 > If you ran the workshop credential script, use `-ApplyUserSecrets` and it will do this for you.
@@ -318,7 +339,6 @@ The reordering step is easy to miss. `WHERE Id IN (...)` returns rows in whateve
 ### 1.7 Try it
 
 ```bash
-cd ..
 dotnet run --project eShopLite.AppHost
 ```
 
@@ -386,9 +406,10 @@ Add the packages:
 
 ```bash
 cd Store
-dotnet add package Azure.AI.OpenAI
-dotnet add package Microsoft.Extensions.AI --version 10.11.1
-dotnet add package Microsoft.Extensions.AI.OpenAI --version 10.11.1
+dotnet add package Azure.AI.OpenAI --version 2.1.0
+dotnet add package Microsoft.Extensions.AI --version 11.0.1
+dotnet add package Microsoft.Extensions.AI.OpenAI --version 11.0.1
+cd ..
 ```
 
 Create `Store/Ai/ProductDiscovery.cs`:
@@ -640,8 +661,10 @@ curl http://127.0.0.1:PORT/v1/models
 Set them as user secrets in `Store`:
 
 ```bash
+cd Store
 dotnet user-secrets set "LocalModel:Endpoint" "http://127.0.0.1:PORT/v1"
 dotnet user-secrets set "LocalModel:Model" "THE-ID-FROM-/v1/models"
+cd ..
 ```
 
 > [!WARNING]

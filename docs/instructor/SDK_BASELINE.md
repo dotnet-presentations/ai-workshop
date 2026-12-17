@@ -22,9 +22,10 @@ distinguishes loading an SDK from supporting its newest target framework.
 
 SDK selection is not a framework migration. Parts 2, 3, 5, 6, and 8, both Part 3
 checkpoint verifiers, and the MCP runner now target `net11.0`. The MCP CI job no
-longer installs a .NET 10 runtime. Parts 9 and 11 still target `net10.0` during
-their separate migrations; local setup and dev containers retain the .NET 10
-ASP.NET Core runtime for those web snapshots. Remove that bridge only when its
+longer installs a .NET 10 runtime. Both Part 9 solutions now target `net11.0`
+and use Aspire 17.0.1. Part 11 still targets `net10.0` during its separate
+migration; local setup and dev containers retain the .NET 10 ASP.NET Core
+runtime for that snapshot. Remove that bridge only when its
 consuming projects migrate; do not enable major-version runtime roll-forward as
 a substitute.
 
@@ -49,6 +50,15 @@ reconcile those instructions with their snapshots; a green foundation build
 does not validate template parity. Complete the sibling migrations and the
 integration pass before teaching the updated workshop. Aspire 17's CLI bundle
 is a separate requirement, not a .NET workload or an automatic SDK dependency.
+
+Part 9 uses `Microsoft.NET.Sdk` with explicit `Aspire.Hosting.AppHost` and
+`Aspire.Hosting.Dotnet` 17.0.1 references and path-based `AddDotnetProject`
+registrations. Install the matching CLI with the
+[shared setup instructions](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
+The Part 9 CI entries install that CLI before restoring/building the full
+solutions. Do not rely on an AppHost-only build to compile their resource
+projects, or suppress missing-bundle diagnostics. The GenAiLab migration owns
+its packages, template steps, and CLI adoption separately.
 
 ## Dependency and feed policy
 

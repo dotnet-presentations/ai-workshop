@@ -11,7 +11,6 @@ This workshop provides two development container configurations to suit differen
 **Includes:**
 
 - .NET 11 SDK (selected by the repository's `global.json`)
-- Temporary .NET 10 ASP.NET Core runtime for snapshots not yet retargeted
 - Docker-in-Docker (for Qdrant vector database)
 - Azure CLI and Azure Developer CLI
 - GitHub CLI
@@ -58,17 +57,16 @@ failed, resolve the reported download/installation error and rerun
 `bash .github/scripts/setup-devcontainer-dotnet.sh` before continuing; do not
 remove the selection file.
 
-The setup command also installs the .NET 10 ASP.NET Core runtime while the
-committed snapshots still target `net10.0`. This is not a .NET 10 SDK fallback.
-Attendees prohibited from using .NET 11 should use the
+All active snapshots target .NET 11, so setup no longer installs an additional
+.NET 10 runtime. Attendees prohibited from using .NET 11 should use the
 [fixed .NET 10 workshop revision](../../README.md#net-10-fallback-for-restricted-environments)
 with its matching container configuration and instructions.
 
 Aspire is not a .NET workload. These configurations do not install the Aspire
-17 CLI bundle. Before running Part 9, install CLI 17.0.1 inside the container
-using the [macOS/Linux command in Part 1](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
-Part 9 now targets .NET 11; the temporary .NET 10 runtime remains for Part 11.
-The Parts 4, 10, and 11 template/CLI migration is separate. Follow the relevant lab
+17 CLI bundle. Before running the Aspire paths in Parts 4, 9, 10, or 11,
+install CLI 17.0.1 inside the container using the
+[macOS/Linux command in Part 1](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop).
+The setup command pins the same AI Web Chat template as Part 4. Follow the relevant lab
 instructions rather than running `dotnet workload update` to obtain Aspire.
 See the [migration boundaries](../../docs/instructor/SDK_BASELINE.md).
 

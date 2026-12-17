@@ -40,13 +40,13 @@ known advisories and preserves the lab behavior.
 
 | Dependency set | Scope | Constraint | Revisit procedure |
 | --- | --- | --- | --- |
-| Aspire 13.6.5 packages and AppHost SDK | Parts 4, 10, and 11 GenAiLab progression | The pinned template emits mixed versions; the attendee steps align them to a security-patched set. Keep the SDK and Aspire packages aligned across the progression. | Update the Part 4 commands, Part 10 provider commands, Part 11 snapshot, and instructor template notes together. Test local orchestration and deployment configuration. |
+| Aspire 17.0.1 hosting/client packages and CLI; AI template 11.1.0-preview.3.26607.12 | Parts 4, 10, and 11 GenAiLab progression | The .NET 11 template still emits mixed Aspire 13 versions. Explicit hosting packages, the CLI bundle, and path-based AddDotnetProject resources replace the old AppHost SDK. The Azure OpenAI preview is a separately versioned exception below. | Update Part 4, Part 10, the complete Part 11 solution, shared CLI setup/CI, and template notes together. Re-scaffold Qdrant, Search, and Docker-free variants; test orchestration and deployment configuration. |
 | `Aspire.Hosting.AppHost` / `Aspire.Hosting.Dotnet` and Aspire CLI 17.0.1 | Part 9 `eShopLite-start` and `eShopLite` | Both AppHosts use `Microsoft.NET.Sdk`, explicit hosting packages, the CLI bundle, and path-based `AddDotnetProject` resources. Keep packages and the documented/CI CLI version aligned. The start and answer projects must remain equivalent before AI changes. | Update both AppHosts, Part 1 CLI setup, Part 9 instructions, and the Part 9 CI installation together. Build both complete solutions and exercise orchestration and AI flows. An AppHost-only build no longer compiles the service projects. |
 | ASP.NET Core OpenAPI / EF Core SQLite 11.0.1; Extensions.AI / Http.Resilience / ServiceDiscovery 11.0.1 | Both Part 9 solutions on `net11.0`; AI packages only in the answer key | Shared infrastructure versions remain aligned across start and answer. Keep the starting store free of AI dependencies. | Update the paired projects and Part 9 package commands together; validate catalog seeding, keyword search, vector indexing/search, and grounded answers. |
 | `mcpserver` template and `ModelContextProtocol` 2.4.1 | Parts 5 and 6 MCP servers and protocol tests | SDK 11.0.101 emits `net11.0`, Hosting 11.0.1, and MCP 2.1.0. Part 5 explicitly promotes MCP to 2.4.1, matching Part 6 and the `ModelContextProtocol.Core` test client. Packaging and the 2025-10-17 registry schema remain template-derived. | Re-scaffold Part 5 with the SDK template, compare packaging and metadata, then build and exercise both stdio servers with a compatible client. Keep the registry schema tied to the template and registry specification rather than the SDK protocol version. |
 | `Microsoft.Extensions.AI` / `.OpenAI` 11.0.1 and `Microsoft.Agents.AI` 1.29.0 | Parts 2, 3, and 8, including both Part 3 verifiers | Agent Framework 1.29.0 requires Extensions.AI 11.0.1. Keep the core and OpenAI adapter aligned across this progression; the adapter resolves OpenAI 2.15.0 alongside Azure.AI.OpenAI 2.1.0. | Evaluate the full dependency graph and compile the README snippets. Exercise streaming, typed summaries, ingestion/retrieval, agent sessions, and tool invocation before changing the set. |
 | `Microsoft.Extensions.DataIngestion*` previews | Part 3 MEDI checkpoint and Part 11 GenAiLab | These packages are prerelease and their APIs follow the template's ingestion pipeline. Different parts may intentionally reflect different tested template states. | Re-run the relevant template or checkpoint flow, reconcile API changes, and update instructions and snapshots together. Do not normalize versions across parts solely for consistency. |
-| `Aspire.Azure.AI.OpenAI` preview | Part 11 GenAiLab | No stable package exists for the template integration used by this snapshot, and its compatibility is tied to the GenAiLab Aspire set. | Validate against the current AI Web Chat template and the complete GenAiLab dependency set before changing it. |
+| `Aspire.Azure.AI.OpenAI` / transitive `Aspire.OpenAI` 13.6.5-preview.1.26559.7 | Parts 4, 10, and 11 GenAiLab | No 17.x Azure integration is available on the checked feed. This separately released preview restores/builds with the Aspire 17.0.1 hosting/Search/Qdrant set and Extensions.AI 11.1.0; it does not depend on Hosting.AppHost 13.x. | Recheck package metadata and the complete resolved graph before changing either integration. Preserve the named existing-resource connection and validate live AI flows; do not guess a matching 17.x version. |
 | `Microsoft.SemanticKernel.Connectors.SqliteVec` preview | Parts 3 and 9 | The workshop relies on prerelease vector-store APIs and on its SQLite transitive graph. | Validate compilation, ingestion/search behavior, and the SQLite security override before changing it. |
 
 Part 3 deliberately retains DataIngestion and Markdig
@@ -58,7 +58,14 @@ retrieval test. Do not
 equate the package major version with the target framework or adopt a newer
 ingestion preview merely to match it. Preserve the Memory and SQLite security
 overrides; their removal is not part of this migration. Part 11's ingestion
-baseline remains independently owned by the GenAiLab migration.
+baseline is now DataIngestion/Markdig/MarkItDown
+`11.1.0-preview.1.26607.12`, Extensions.AI and its OpenAI adapter `11.1.0`,
+and VectorData.Abstractions resolved `10.8.2`, based on template
+`11.1.0-preview.3.26607.12`. The existing ingestion source APIs still compile.
+Preserve tokenizer data `2.0.1`, OpenTelemetry `1.21.0`, and the Memory override
+through explicit attendee steps rather than silently accepting template
+downgrades. Configuration/build/audit validation does not replace live ingestion
+or AI checks.
 
 Part 9 retains SqliteVec `1.74.0-preview` and its resolved
 `Microsoft.Extensions.VectorData.Abstractions` `10.1.0`; retargeting to `net11.0`

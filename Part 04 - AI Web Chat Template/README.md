@@ -18,6 +18,7 @@ with production-oriented wiring for persistence and orchestration.
 
 - Familiarity with the concepts introduced in [Part 2](../Part%2002%20-%20Build%20Chat%20App/README.md) and [Part 3](../Part%2003%20-%20Add%20RAG/README.md) is helpful, but not required.
 - **Docker Desktop** (or Podman) running for the recommended Qdrant + Aspire path.
+- **.NET 11 SDK** and **Aspire CLI 17.0.1 bundle** from [Part 1](../Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop) for the Aspire path.
 - [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) with `gpt-5-mini` + `text-embedding-3-small` (see [Part 1](../Part%2001%20-%20Setup/README.md))
 
 > [!NOTE]
@@ -45,7 +46,7 @@ and set `ConnectionStrings:openai` on `GenAiLab.AppHost`.
 ## Step 1: Install the template and scaffold
 
 ```bash
-dotnet new install Microsoft.Extensions.AI.Templates@10.11.0-preview.3.26513.7
+dotnet new install Microsoft.Extensions.AI.Templates@11.1.0-preview.3.26607.12
 dotnet new aichatweb --provider azureopenai --vector-store qdrant --aspire --name GenAiLab --output GenAiLab
 cd GenAiLab
 ```
@@ -58,7 +59,7 @@ If you prefer Visual Studio instead of the CLI:
 > Install the workshop's template version from a terminal, even if **AI Chat Web App** already appears in the **Create a new project** dialog:
 >
 > ```bash
-> dotnet new install Microsoft.Extensions.AI.Templates@10.11.0-preview.3.26513.7
+> dotnet new install Microsoft.Extensions.AI.Templates@11.1.0-preview.3.26607.12
 > ```
 >
 > Then restart Visual Studio 2026 and search again.
@@ -76,7 +77,7 @@ If you prefer Visual Studio instead of the CLI:
     - AI service provider: Azure OpenAI
     - Vector store: Qdrant
     - Use Aspire orchestration: enabled
-    - Framework: .NET 10
+    - Framework: .NET 11
 1. Create the project and let package restore complete.
 
 For the commands below, open a terminal in the `GenAiLab` solution directory.
@@ -242,32 +243,61 @@ You should see exactly one entry, `ConnectionStrings:openai`.
 
 ### 2.4 Align the Aspire packages
 
-The template emits mixed Aspire versions. In `GenAiLab.AppHost/GenAiLab.AppHost.csproj`,
-change the `Aspire.AppHost.Sdk` version to `13.6.5` and add these properties to
-its existing `PropertyGroup`:
+The template targets .NET 11 but still emits an older, mixed Aspire set.
+Use the **Aspire CLI 17.0.1 bundle** installed in Part 1; check `aspire --version`
+before continuing.
+
+In `GenAiLab.AppHost/GenAiLab.AppHost.csproj`:
+
+1. Keep `<Project Sdk="Microsoft.NET.Sdk">`, but delete the separate
+   `<Sdk Name="Aspire.AppHost.Sdk" ... />` element.
+1. Add this property to the existing `PropertyGroup`:
 
 ```xml
-<AspireUseCliBundle>false</AspireUseCliBundle>
-<NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+<IsAspireHost>true</IsAspireHost>
 ```
 
-This keeps Aspire's packaged dashboard and orchestration instead of requiring a
-separate Aspire CLI bundle. `ASPIRE010` warns that CLI-bundle-only features are
-unavailable; this workshop does not use them.
+1. Remove the `ProjectReference` to `GenAiLab.Web`. Keep all three projects in
+   `GenAiLab.sln`; an AppHost-only build no longer builds the web application.
+
+In `GenAiLab.AppHost/AppHost.cs`, replace the generated `AddProject` line with:
+
+```csharp
+var webApp = builder.AddDotnetProject("aichatweb-app", "../GenAiLab.Web/GenAiLab.Web.csproj");
+```
+
+Leave the reference, wait, and environment-variable calls below it in place.
+Aspire 17 uses this path-based project resource and the CLI bundle instead of
+generated `Projects.*` types. Do not disable the bundle or suppress its diagnostics.
 
 From the `GenAiLab` solution directory, update the shared dependencies:
 
 ```bash
-dotnet add GenAiLab.AppHost package Aspire.Hosting.AppHost --version 13.6.5
+dotnet add GenAiLab.AppHost package Aspire.Hosting.AppHost --version 17.0.1
+dotnet add GenAiLab.AppHost package Aspire.Hosting.Dotnet --version 17.0.1
 dotnet add GenAiLab.Web package Aspire.Azure.AI.OpenAI --version 13.6.5-preview.1.26559.7
 dotnet add GenAiLab.Web package Microsoft.Bcl.Memory --version 10.0.12
+dotnet add GenAiLab.Web package Microsoft.ML.Tokenizers.Data.Cl100kBase --version 2.0.1
+dotnet add GenAiLab.Web package Microsoft.ML.Tokenizers.Data.O200kBase --version 2.0.1
+dotnet add GenAiLab.ServiceDefaults package OpenTelemetry.Exporter.OpenTelemetryProtocol --version 1.21.0
+dotnet add GenAiLab.ServiceDefaults package OpenTelemetry.Extensions.Hosting --version 1.21.0
+dotnet add GenAiLab.ServiceDefaults package OpenTelemetry.Instrumentation.AspNetCore --version 1.21.0
+dotnet add GenAiLab.ServiceDefaults package OpenTelemetry.Instrumentation.Http --version 1.21.0
+dotnet add GenAiLab.ServiceDefaults package OpenTelemetry.Instrumentation.Runtime --version 1.21.0
 ```
+
+The Azure OpenAI integration remains on its separately released preview version;
+there is no matching 17.0.1 package. Keep this exact version rather than assuming
+every Aspire package has the same release number. The template already pins
+Extensions.AI and service defaults to 11.1.0 and ingestion to
+11.1.0-preview.1.26607.12; keep those generated versions.
 
 For the Qdrant scaffold from Step 1, also run:
 
 ```bash
-dotnet add GenAiLab.AppHost package Aspire.Hosting.Qdrant --version 13.6.5
-dotnet add GenAiLab.Web package Aspire.Qdrant.Client --version 13.6.5
+dotnet add GenAiLab.AppHost package Aspire.Hosting.Qdrant --version 17.0.1
+dotnet add GenAiLab.Web package Aspire.Qdrant.Client --version 17.0.1
+dotnet add GenAiLab.Web package CommunityToolkit.VectorData.Qdrant --version 1.0.1
 ```
 
 ### 2.5 Check it compiles
@@ -275,7 +305,8 @@ dotnet add GenAiLab.Web package Aspire.Qdrant.Client --version 13.6.5
 From the `GenAiLab` folder:
 
 ```bash
-dotnet build
+dotnet restore GenAiLab.sln -warnaserror
+dotnet build GenAiLab.sln -c Release --no-restore -warnaserror
 ```
 
 Expect a clean build with no warnings. An error about `AddAzureOpenAI` or
@@ -434,7 +465,7 @@ var markitdown = builder.AddContainer("markitdown", "mcp/markitdown")
     .WithArgs("--http", "--host", "0.0.0.0", "--port", "3001")
     .WithHttpEndpoint(targetPort: 3001, name: "http");
 
-var webApp = builder.AddProject<Projects.GenAiLab_Web>("aichatweb-app");
+var webApp = builder.AddDotnetProject("aichatweb-app", "../GenAiLab.Web/GenAiLab.Web.csproj");
 webApp.WithReference(openai).WaitFor(openai);
 webApp.WithReference(vectorDB).WaitFor(vectorDB);
 webApp.WithEnvironment("MARKITDOWN_MCP_URL", markitdown.GetEndpoint("http"));

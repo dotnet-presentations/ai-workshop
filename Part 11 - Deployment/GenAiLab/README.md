@@ -22,6 +22,13 @@
 >
 > In Visual Studio, right-click `GenAiLab.AppHost` → **Manage User Secrets**. Run the
 > solution by launching the `GenAiLab.AppHost` project.
+>
+> This snapshot targets .NET 11 and requires the **Aspire CLI 17.0.1 bundle** from
+> [Part 1](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop).
+> Build `GenAiLab.sln`, not only AppHost: Aspire 17 registers the web project by
+> path rather than an AppHost project reference. Template version and deliberate
+> package overrides are recorded in the
+> [instructor template notes](../../docs/instructor/AICHATWEB_TEMPLATE_NOTES.md).
 
 This project is an AI chat application that demonstrates how to chat with custom data using an AI language model. Please note that this template is currently in an early preview stage. If you have feedback, please take a [brief survey](https://aka.ms/dotnet-chat-templatePreview2-survey).
 

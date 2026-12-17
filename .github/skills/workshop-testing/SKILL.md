@@ -20,9 +20,10 @@ Complete the workshop the way an attendee would - follow each `Part N - */README
 ```pwsh
 .\.github\scripts\setup-workshop-credentials.ps1 -ApplyUserSecrets
 dotnet --version                                    # must resolve root global.json (.NET 11)
-dotnet new install Microsoft.Extensions.AI.Templates
+dotnet new install Microsoft.Extensions.AI.Templates@11.1.0-preview.3.26607.12
 dotnet new mcpserver -h                             # built into the selected .NET 11 SDK
 docker --version                                    # only needed for Parts 4 and 11
+aspire --version                                    # 17.0.1 bundle for Aspire paths in Parts 4, 9-11
 ```
 
 The script collects the `WORKSHOP_*` variables and, with `-ApplyUserSecrets`, writes the Foundry endpoint and key into the snapshot console projects (as `AzureOpenAI:Endpoint` / `AzureOpenAI:Key`), the local model settings into Part 9 if configured, and the composed `ConnectionStrings:openai` into the Part 11 AppHost. Add `-Force` if a key has been rotated since the last run.

@@ -7,7 +7,7 @@ Get up to speed quickly with AI app building in .NET. This workshop covers AI ap
 ### AI Web Chat Application Requirements (Parts 1-4, 10, and 11)
 
 - Visual Studio 2026 **18.12 or later**, or VS Code with C# Dev Kit
-- .NET AI Web Chatbot template installed (`dotnet new install Microsoft.Extensions.AI.Templates`; walked through in Part 4)
+- .NET AI Web Chatbot template installed (`dotnet new install Microsoft.Extensions.AI.Templates@11.1.0-preview.3.26607.12`; walked through in Part 4)
 - MCP Server template (`mcpserver`; included in the selected .NET 11 SDK, walked through in Part 5)
 - [.NET 11 SDK 11.0.101](https://dotnet.microsoft.com/download/dotnet/11.0), or a newer servicing patch in the 11.0.1xx feature band selected by `global.json`
 - Docker Desktop or Podman (recommended for the full Qdrant + Aspire path in Part 4)
@@ -17,13 +17,12 @@ Get up to speed quickly with AI app building in .NET. This workshop covers AI ap
 > [!IMPORTANT]
 > **.NET 11 is the primary workshop path.** The SDK and CI foundation has moved
 > to .NET 11, as have the console, RAG, MCP, and agent snapshots in Parts 2, 3,
-> 5, 6, and 8. Both Part 9 web snapshots now target .NET 11 and require the
-> [Aspire CLI 17.0.1 bundle](Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
-> The Part 11 snapshot temporarily still targets `net10.0` during its separate
-> migration. To run it, also install the
-> [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
-> A successful build with the .NET 11 SDK does not mean
-> the entire attendee journey has been migrated. See the [baseline and migration boundaries](docs/instructor/SDK_BASELINE.md).
+> 5, 6, and 8. Both Part 9 snapshots and the Part 4/10/11 GenAiLab progression
+> also target .NET 11 and require the
+> [Aspire CLI 17.0.1 bundle](Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop)
+> on their Aspire paths. The Docker-free Part 4 alternative does not need Aspire.
+> Builds alone do not validate the full attendee journey; see the
+> [baseline and migration boundaries](docs/instructor/SDK_BASELINE.md).
 
 ### .NET 10 fallback for restricted environments
 
@@ -39,7 +38,7 @@ git checkout --detach 9656019a4565e664a09638ff5d98a8fd1781e295
 ```
 
 Follow the READMEs in that checkout throughout the workshop. Do not mix them
-with `main`'s .NET 11 or forthcoming Aspire 17 steps. The
+with `main`'s .NET 11 or Aspire 17 steps. The
 [instructor baseline notes](docs/instructor/SDK_BASELINE.md#net-10-fallback)
 describe the verification scope and limitations.
 

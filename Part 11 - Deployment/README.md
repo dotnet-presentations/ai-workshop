@@ -31,6 +31,16 @@ includes the production preparation from Part 10:
 - Azure AI Search instead of the local Qdrant container
 - `WithExternalHttpEndpoints()` for the deployed web application
 
+All three projects target **.NET 11**. Install the **Aspire CLI 17.0.1 bundle**
+using [Part 1's setup](../Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop)
+before restoring, building, or deploying. The AppHost uses path-based
+`AddDotnetProject` resources, so build the complete solution, not only AppHost:
+
+```powershell
+dotnet restore GenAiLab.sln -warnaserror
+dotnet build GenAiLab.sln -c Release --no-restore -warnaserror
+```
+
 Use this snapshot if you did not keep your morning project or do not want to make
 the Part 10 changes by hand.
 
@@ -56,7 +66,7 @@ carried your own project forward from Part 10, confirm that
 `GenAiLab.AppHost/AppHost.cs` adds it to `webApp`:
 
 ```csharp
-var webApp = builder.AddProject<Projects.GenAiLab_Web>("aichatweb-app")
+var webApp = builder.AddDotnetProject("aichatweb-app", "../GenAiLab.Web/GenAiLab.Web.csproj")
     .WithExternalHttpEndpoints();
 ```
 
@@ -80,6 +90,11 @@ var webApp = builder.AddProject<Projects.GenAiLab_Web>("aichatweb-app")
    ```
 
 1. Close and re-open the terminal to make sure *azd* has been added to the path.
+
+1. Check `azd version` and `aspire --version`. Configuration generation for this
+   baseline was checked with **azd 1.40.1** and **Aspire CLI 17.0.1**. Deployment
+   automation needs the CLI bundle as well as the .NET SDK; installing only
+   NuGet packages is not enough.
 
 1. **Login to Azure**:
 
@@ -112,6 +127,10 @@ var webApp = builder.AddProject<Projects.GenAiLab_Web>("aichatweb-app")
 1. When prompted with "How do you want to initialize your app?", select the default: "Use code in the current directory"
 
 1. After scanning the directory, `azd` prompts you to confirm that it found the correct Aspire *AppHost* project. Select the **Confirm and continue initializing my app** option.
+
+   An Aspire **limited mode** warning is expected with this workflow: `azd`
+   manages the Container Apps hosting infrastructure. It does not mean you
+   should disable Aspire's CLI bundle or switch to another deployment command.
 
 1. When prompted to "Enter a unique environment name", enter "mygenaiapp" or choose something else if you would like.
 
@@ -165,11 +184,12 @@ var webApp = builder.AddProject<Projects.GenAiLab_Web>("aichatweb-app")
 
    This command:
    - Builds your .NET application
-   - Creates container images for the web app and markitdown
-   - Pushes them to the Azure Container Registry
+   - Builds the web application's container image and uses the existing
+     markitdown image
+   - Pushes the application image to the Azure Container Registry
    - Deploys them to Azure Container Apps
 
-   On the Qdrant fallback path, this also creates and deploys the Qdrant
+   On the Qdrant fallback path, this also deploys the existing Qdrant
    container image.
   
    This should take roughly 2 minutes, but may take longer under busy conditions.

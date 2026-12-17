@@ -130,8 +130,11 @@ On Windows, run in PowerShell:
 
 ```powershell
 Invoke-WebRequest https://aspire.dev/install.ps1 -OutFile "$env:TEMP\aspire-install.ps1"
-& "$env:TEMP\aspire-install.ps1" -Version 17.0.1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\aspire-install.ps1" -Version 17.0.1
 ```
+
+The execution-policy override applies only to the installer process; it does not
+change your saved PowerShell policy.
 
 On macOS or Linux:
 

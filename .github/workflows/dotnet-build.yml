@@ -98,8 +98,8 @@ jobs:
       - name: Show selected SDK
         run: dotnet --version
 
-      - name: Install Aspire CLI bundle for Part 9
-        if: startsWith(matrix.solution, 'Part 09 - ')
+      - name: Install Aspire CLI bundle for Aspire solutions
+        if: startsWith(matrix.solution, 'Part 09 - ') || startsWith(matrix.solution, 'Part 11 - ')
         run: |
           curl -fsSL https://aspire.dev/install.sh -o "$RUNNER_TEMP/aspire-install.sh"
           bash "$RUNNER_TEMP/aspire-install.sh" --version 17.0.1 --install-path "$RUNNER_TEMP/aspire-cli" --skip-path

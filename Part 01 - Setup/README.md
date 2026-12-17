@@ -25,12 +25,9 @@ Before starting, ensure you have:
 <!-- -->
 
 > [!NOTE]
-> Part 11 still targets `net10.0` during its separate migration. Also install the
-> [.NET 10 ASP.NET Core Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
-> if you will run that snapshot. Part 9 now targets .NET 11.
-> This does not require the .NET 10 SDK.
-> The [instructor baseline notes](../docs/instructor/SDK_BASELINE.md) track this
-> temporary requirement.
+> All active snapshots target .NET 11; no additional .NET 10 runtime is required.
+> The Aspire paths in Parts 4, 9, 10, and 11 also need the
+> [Aspire CLI bundle](#aspire-cli-for-the-workshop).
 
 <!-- -->
 
@@ -120,11 +117,14 @@ band or major version. Installing only a newer feature band is not sufficient.
 > [!NOTE]
 > The AI Web Chat template (`dotnet new aichatweb`) is installed and validated later, in the module where it is first used.
 
-### Aspire CLI for Part 9
+<a id="aspire-cli-for-part-9"></a>
 
-Part 9 requires the **Aspire CLI 17.0.1 bundle** in addition to the .NET SDK.
-It supplies the dashboard and orchestration tools even though this lab does not
-use containers. Aspire is not a .NET workload.
+### Aspire CLI for the workshop
+
+The Aspire paths in Parts 4, 9, 10, and 11 require the **Aspire CLI 17.0.1 bundle**
+in addition to the .NET SDK. It supplies the dashboard and orchestration tools,
+including for the Docker-free Part 9 app. The single-project Part 4 alternative
+does not need it. Aspire is not a .NET workload.
 
 On Windows, run in PowerShell:
 

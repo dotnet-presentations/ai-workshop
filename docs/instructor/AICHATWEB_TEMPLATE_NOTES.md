@@ -5,7 +5,10 @@ but it explains why the workshop deviates from the template in a couple of place
 and what to say when someone asks.
 
 Verified against `Microsoft.Extensions.AI.Templates`
-**10.11.0-preview.3.26513.7** on .NET SDK 10.0.405.
+**11.1.0-preview.3.26607.12** on .NET SDK **11.0.101**, with Aspire CLI
+**17.0.1**. The Qdrant/Aspire, Azure AI Search/Aspire, and Docker-free variants
+were scaffolded independently and restored/built with warnings treated as errors.
+This is configuration/build evidence, not a live ingestion, AI, or Search test.
 
 A fresh scaffold for `--vector-store qdrant --aspire` emits the Qdrant
 packages `Aspire.Qdrant.Client` and `CommunityToolkit.VectorData.Qdrant`; this is
@@ -65,19 +68,47 @@ deployment carrying a gpt-4o-mini version string. Doesn't matter for the worksho
 since the deployment block is removed anyway. The deliberate choice is to have
 attendees edit it by hand.
 
-## Package versions are a security step, not housekeeping
+## The template needs an explicit Aspire 17 migration
 
-The pinned template defaults to .NET 10 but emits a mixed Aspire set: AppHost
-SDK and integrations at 13.0.0, Hosting.AppHost at 13.4.6, and the OpenAI
-integration at 13.0.0-preview. Part 4 aligns the SDK and applicable integrations
-to the security-patched 13.6.5 set. Part 10 aligns the Azure AI Search path and
-the Part 11 snapshot records that set. The snapshot retains its own previously
-verified non-Aspire package versions; it is not a byte-for-byte template output.
+The pinned template defaults to .NET 11 but still emits AppHost SDK and
+integrations at 13.0.0, Hosting.AppHost at 13.6.5, and the OpenAI integration
+at 13.0.0-preview.1.25560.3. Part 4 replaces the generated AppHost SDK and typed
+project resource with the same CLI-bundle approach as Part 9:
 
-The AppHosts explicitly keep `AspireUseCliBundle=false` and suppress only
-`ASPIRE010`: 13.6.5 uses packaged dashboard and orchestration assets in this
-mode, without requiring an Aspire CLI installation. Features requiring the CLI
-bundle are outside this workshop. Revisit this choice when changing Aspire.
+- `Microsoft.NET.Sdk` plus `IsAspireHost=true`
+- explicit `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` 17.0.1 references
+- `AddDotnetProject("aichatweb-app", "../GenAiLab.Web/GenAiLab.Web.csproj")`
+  instead of a generated `Projects.*` type and AppHost-to-web project reference
+
+Install the matching [CLI bundle](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop)
+before restore/build, including in CI and deployment environments. Build the
+complete solution: AppHost-only builds no longer compile the web project.
+Do not restore the former `AspireUseCliBundle=false` or `ASPIRE010` suppression.
+
+The coordinated package matrix is:
+
+| Area | Workshop version |
+| --- | --- |
+| Hosting.AppHost, Hosting.Dotnet, Hosting.Qdrant, Qdrant.Client, Hosting.Azure.Search, Azure.Search.Documents | Aspire 17.0.1, as applicable to the variant |
+| Aspire.Azure.AI.OpenAI and its transitive Aspire.OpenAI | 13.6.5-preview.1.26559.7 |
+| Extensions.AI and Extensions.AI.OpenAI | 11.1.0, from the pinned template |
+| DataIngestion, Markdig, MarkItDown | 11.1.0-preview.1.26607.12, from the pinned template |
+| Http.Resilience and ServiceDiscovery | 11.1.0, from the pinned template |
+| CommunityToolkit Qdrant / AzureAISearch connectors | 1.0.1 |
+| Tokenizer data packages | 2.0.1, preserved from the snapshot |
+| OpenTelemetry packages | 1.21.0, preserved from the snapshot |
+| Microsoft.Bcl.Memory | 10.0.12 security override |
+
+There is no 17.x `Aspire.Azure.AI.OpenAI` package on the checked feed. Its
+13.6.5 preview has minimum dependency versions rather than a Hosting.AppHost
+13.x constraint. The restored graph resolves Azure.AI.OpenAI 2.9.0-beta.1,
+OpenAI 2.15.0, and VectorData.Abstractions 10.8.2 without compatibility
+warnings. Keep this explicit exception; do not guess a 17.x package version
+or promote its transitive Aspire.OpenAI independently.
+
+The newer ingestion preview retains the existing reader/chunker/writer source
+APIs, so no pipeline rewrite was required. This does not establish runtime
+connector compatibility; that remains for the live attendee pass.
 
 The Docker-free variant has its own version of this: a transitive
 `SQLitePCLRaw.lib.e_sqlite3` 2.1.10 reference with the same advisory as
@@ -103,8 +134,38 @@ off produces `AzureOpenAI:Endpoint` and `AzureOpenAI:Key` user secrets - the sam
 two names Parts 2 and 3 already use.
 
 The pinned template registers and requests the local collection with a `Guid`
-key, matching `IngestedChunk.Key`. The Azure AI Search path instead requires the
-`string` collection type described in Part 10.
+key, matching `IngestedChunk.Key`. Qdrant also retains `Guid`. The generated
+Azure AI Search variant needs **both** corrections in Part 10: a `string`
+`IngestedChunk.Key` and `VectorStoreCollection<string, IngestedChunk>` in
+`SemanticSearch`. Changing only the constructor leaves inconsistent record
+metadata even though the solution compiles.
+
+## Generated frontend assets
+
+The template's `ChatMessageList.razor` now catches `JSDisconnectedException`
+around module import. Carry that change into the snapshot: .NET 11 reports
+`BL0016` for the older unguarded interop call. Auto-scroll and auto-resize
+JavaScript modules must remain present.
+
+The new template also supplies DOMPurify 3.4.13 instead of 3.2.4; its distributed
+module and version README are copied together, retaining the upstream license.
+Other JavaScript differences were signing-block refreshes, not executable-code
+changes, and the snapshot retains those existing signed files.
+
+## Deployment configuration evidence
+
+With azd 1.40.1 and CLI 17.0.1, `azd init --from-code` and
+`azd infra generate` work in a disposable copy without provisioning.
+The generated infrastructure includes Search and its role assignments, the
+Container Apps hosting environment, and an `@secure()` OpenAI connection
+parameter. The expected **limited mode** message means azd manages the hosting
+infrastructure; it is not a missing-bundle error.
+
+Keep the established azd workflow rather than adding a second Aspire-native
+deployment path. `azure.yaml`, `.azure/`, generated infrastructure, and
+`next-steps.md` are runtime output, not snapshot files. Configuration generation
+does not validate Azure permissions, image publication, AI calls, or an actual
+deployment. The focused validation report records the exact coverage.
 
 ## Ingestion changed shape
 

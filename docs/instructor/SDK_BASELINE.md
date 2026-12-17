@@ -23,11 +23,11 @@ distinguishes loading an SDK from supporting its newest target framework.
 SDK selection is not a framework migration. Parts 2, 3, 5, 6, and 8, both Part 3
 checkpoint verifiers, and the MCP runner now target `net11.0`. The MCP CI job no
 longer installs a .NET 10 runtime. Both Part 9 solutions now target `net11.0`
-and use Aspire 17.0.1. Part 11 still targets `net10.0` during its separate
-migration; local setup and dev containers retain the .NET 10 ASP.NET Core
-runtime for that snapshot. Remove that bridge only when its
-consuming projects migrate; do not enable major-version runtime roll-forward as
-a substitute.
+and use Aspire 17.0.1. All three Part 11 GenAiLab projects now target `net11.0`,
+as do the pinned Part 4 template variants. No active snapshot requires the
+temporary .NET 10 ASP.NET Core runtime bridge, so local setup and dev-container
+bootstrap no longer install it. Do not enable major-version runtime roll-forward
+as a substitute for installing the selected SDK/runtime.
 
 ## Ownership and landing sequence
 
@@ -53,12 +53,13 @@ is a separate requirement, not a .NET workload or an automatic SDK dependency.
 
 Part 9 uses `Microsoft.NET.Sdk` with explicit `Aspire.Hosting.AppHost` and
 `Aspire.Hosting.Dotnet` 17.0.1 references and path-based `AddDotnetProject`
-registrations. Install the matching CLI with the
-[shared setup instructions](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-part-9).
-The Part 9 CI entries install that CLI before restoring/building the full
-solutions. Do not rely on an AppHost-only build to compile their resource
-projects, or suppress missing-bundle diagnostics. The GenAiLab migration owns
-its packages, template steps, and CLI adoption separately.
+registrations. GenAiLab uses the same pattern. Install the matching CLI with the
+[shared setup instructions](../../Part%2001%20-%20Setup/README.md#aspire-cli-for-the-workshop).
+The Part 9 and Part 11 CI entries install that CLI before restoring/building
+the full solutions. Do not rely on an AppHost-only build to compile their resource
+projects, or suppress missing-bundle diagnostics. GenAiLab's template,
+OpenAI integration, and ingestion versions remain independently documented in
+the [template notes](AICHATWEB_TEMPLATE_NOTES.md).
 
 ## Dependency and feed policy
 
@@ -105,7 +106,7 @@ reported no known transitive vulnerabilities.
 
 ## Foundation verification
 
-The .NET 11 foundation passed the same restore, zero-warning Release build,
+The original .NET 11 foundation passed the same restore, zero-warning Release build,
 audit, and MCP checks with SDK 11.0.101. The pinned Linux x64 container image
 was exercised with the shared bootstrap: it selected SDK 11.0.101, installed
 the .NET 10.0.16 runtime bridge, and listed the SDK-provided `mcpserver`

@@ -19,6 +19,7 @@ New test reports are written here using the template and skill at [`.github/skil
 - **[workshop-test-report-2026-12-14.md](testing/workshop-test-report-2026-12-14.md)** - Focused Aspire 13.6.5 rebaseline validation (deployment configuration only)
 - **[workshop-test-report-2026-12-14-net11.md](testing/workshop-test-report-2026-12-14-net11.md)** - .NET 11 console, RAG, MCP, and agent migration; scaffold, protocol, packaging, and credential-free runtime checks
 - **[workshop-test-report-2026-12-16-part9.md](testing/workshop-test-report-2026-12-16-part9.md)** - Paired Part 9 Aspire 17/.NET 11 migration; Windows/Linux builds, Docker-free orchestration, README reconstruction, and live retrieval/grounding
+- **[workshop-test-report-2026-12-16-genailab.md](testing/workshop-test-report-2026-12-16-genailab.md)** - Parts 4/10/11 .NET 11 and Aspire 17.0.1 rebaseline; scaffold parity, builds/audits, and azd configuration only; live AI, ingestion, orchestration, and deployment deferred
 
 ### 🗄️ Archived Historical Artifacts (`/archive`)
 

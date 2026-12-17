@@ -35,8 +35,7 @@
         }
     },
     // Use 'postCreateCommand' to run commands after the container is created.
-    // The .NET 10 runtime is temporary until the snapshots target net11.0.
-    "postCreateCommand": "bash .github/scripts/setup-devcontainer-dotnet.sh && sudo dotnet dev-certs https --trust && dotnet new install Microsoft.Extensions.AI.Templates",
+    "postCreateCommand": "bash .github/scripts/setup-devcontainer-dotnet.sh && sudo dotnet dev-certs https --trust && dotnet new install Microsoft.Extensions.AI.Templates@11.1.0-preview.3.26607.12",
     "postStartCommand": "",
     // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
     "remoteUser": "vscode",

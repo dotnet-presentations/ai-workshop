@@ -34,6 +34,18 @@ successful package restore. Return one disposition: **merge**, **repair**,
 
 ### 2. Classify every update
 
+First determine whether each affected project follows a template baseline or is
+a custom project, using `docs/instructor/DEPENDENCY_POLICY.md`:
+
+- AI Web Chat and MCP SDK labs generally follow the selected template baseline.
+  An independent package upgrade needs a documented exception, not just a
+  successful build or a newer available version.
+- Custom chat, RAG (including the MEDI checkpoint), agent, and eShop projects may
+  upgrade independently of those templates, subject to compatibility boundaries,
+  coordinated snapshots, README alignment, and behavior validation.
+- Do not normalize versions between unrelated template-based and custom projects.
+  Check existing documented exceptions before treating a difference as drift.
+
 Use exactly one primary classification from the dependency policy:
 
 - routine update
@@ -134,7 +146,8 @@ Return:
 
 1. **Disposition:** one of the four exact values above.
 2. **Scope:** packages and workshop parts changed.
-3. **Classification:** one row per package or coordinated set.
+3. **Classification:** one row per package or coordinated set, identifying
+  template-based or custom scope and any template-baseline exception.
 4. **Findings:** blockers and risks, highest severity first, with file references.
 5. **Validation:** commands run and their outcomes, including skipped checks.
 6. **Required action:** the smallest next step that makes the disposition actionable

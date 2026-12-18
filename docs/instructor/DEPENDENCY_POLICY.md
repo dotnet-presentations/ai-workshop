@@ -6,8 +6,53 @@ should still explain any pin that attendees must preserve while completing a lab
 
 The committed projects use exact package versions so workshop snapshots remain
 reproducible. An exact version is not automatically a protected pin. Most package
-updates are acceptable after the snapshot, its README, and the affected behavior
-have been validated together.
+updates in custom projects are acceptable after the snapshot, its README, and the
+affected behavior have been validated together. Template-based labs generally
+follow the selected template's dependency baseline instead.
+
+## Template alignment and custom projects
+
+Choose dependency versions according to how attendees create the project, not
+only whether a newer package restores or builds.
+
+- **AI Web Chat (Parts 4, 10, and 11):** generally keep packages aligned with the
+  selected AI Web Chat template, including its ingestion and provider integrations.
+  Prefer updating the template and validating the complete progression over
+  independently upgrading generated packages.
+- **MCP SDK labs (Parts 5 and 6, plus protocol tests):** generally follow the
+  selected `mcpserver` template's package baseline and compatible MCP SDK versions.
+  Keep the servers and test client aligned; do not routinely add an SDK upgrade
+  step just because a newer release is available.
+- **Custom projects (chat, RAG, agents, and eShopLite):** dependencies may advance
+  independently of AI Web Chat or MCP template releases. This includes the Part 3
+  MEDI checkpoint, even where it reuses template-style ingestion APIs. Preserve
+  compatibility boundaries, paired snapshots, and the Parts 2-to-3 progression;
+  update README commands and validate the affected behavior.
+
+Template alignment is the default, not an absolute prohibition on overrides.
+Security fixes and intentional workshop migrations may require a different
+version. Document the reason, affected packages, and validation here and in the
+relevant README or instructor template notes. The existing Aspire 17 alignment,
+MCP 2.4.1 promotion, and security overrides below are documented exceptions, not
+permission to upgrade all other template dependencies.
+
+The same package may therefore have different tested versions in a custom
+project and a template-based lab. Do not normalize versions across unrelated
+projects solely for consistency.
+
+### Dependabot behavior
+
+The MCP and GenAiLab update units in `.github/dependabot.yml` set
+`open-pull-requests-limit: 0` to disable ordinary version-update PRs. Review their
+dependencies when refreshing the selected templates, including the documented
+exceptions. This setting does not disable Dependabot security-update PRs;
+security alerts and updates must remain enabled in the repository settings.
+Do not replace it with blanket dependency ignore rules.
+
+Custom-project update units retain weekly grouped version updates and a seven-day
+cooldown. Generated PRs still require the policy and validation checks below.
+Existing PRs require separate review; this configuration change is not a
+disposition or authorization to close them.
 
 ## Constraint types
 
@@ -45,7 +90,7 @@ known advisories and preserves the lab behavior.
 | ASP.NET Core OpenAPI / EF Core SQLite 11.0.1; Extensions.AI / Http.Resilience / ServiceDiscovery 11.0.1 | Both Part 9 solutions on `net11.0`; AI packages only in the answer key | Shared infrastructure versions remain aligned across start and answer. Keep the starting store free of AI dependencies. | Update the paired projects and Part 9 package commands together; validate catalog seeding, keyword search, vector indexing/search, and grounded answers. |
 | `mcpserver` template and `ModelContextProtocol` 2.4.1 | Parts 5 and 6 MCP servers and protocol tests | SDK 11.0.101 emits `net11.0`, Hosting 11.0.1, and MCP 2.1.0. Part 5 explicitly promotes MCP to 2.4.1, matching Part 6 and the `ModelContextProtocol.Core` test client. Packaging and the 2025-10-17 registry schema remain template-derived. | Re-scaffold Part 5 with the SDK template, compare packaging and metadata, then build and exercise both stdio servers with a compatible client. Keep the registry schema tied to the template and registry specification rather than the SDK protocol version. |
 | `Microsoft.Extensions.AI` / `.OpenAI` 11.0.1 and `Microsoft.Agents.AI` 1.29.0 | Parts 2, 3, and 8, including both Part 3 verifiers | Agent Framework 1.29.0 requires Extensions.AI 11.0.1. Keep the core and OpenAI adapter aligned across this progression; the adapter resolves OpenAI 2.15.0 alongside Azure.AI.OpenAI 2.1.0. | Evaluate the full dependency graph and compile the README snippets. Exercise streaming, typed summaries, ingestion/retrieval, agent sessions, and tool invocation before changing the set. |
-| `Microsoft.Extensions.DataIngestion*` previews | Part 3 MEDI checkpoint and Part 11 GenAiLab | These packages are prerelease and their APIs follow the template's ingestion pipeline. Different parts may intentionally reflect different tested template states. | Re-run the relevant template or checkpoint flow, reconcile API changes, and update instructions and snapshots together. Do not normalize versions across parts solely for consistency. |
+| `Microsoft.Extensions.DataIngestion*` previews | Part 3 MEDI checkpoint and Part 11 GenAiLab | These packages are prerelease. GenAiLab follows the selected AI Web Chat template; the custom Part 3 checkpoint may upgrade independently after validating its ingestion APIs and connector graph. | Re-run the relevant template or checkpoint flow, reconcile API changes, and update instructions and snapshots together. Do not normalize versions across parts solely for consistency. |
 | `Aspire.Azure.AI.OpenAI` / transitive `Aspire.OpenAI` 13.6.5-preview.1.26559.7 | Parts 4, 10, and 11 GenAiLab | No 17.x Azure integration is available on the checked feed. This separately released preview restores/builds with the Aspire 17.0.1 hosting/Search/Qdrant set and Extensions.AI 11.1.0; it does not depend on Hosting.AppHost 13.x. | Recheck package metadata and the complete resolved graph before changing either integration. Preserve the named existing-resource connection and validate live AI flows; do not guess a matching 17.x version. |
 | `Microsoft.SemanticKernel.Connectors.SqliteVec` preview | Parts 3 and 9 | The workshop relies on prerelease vector-store APIs and on its SQLite transitive graph. | Validate compilation, ingestion/search behavior, and the SQLite security override before changing it. |
 
@@ -87,9 +132,11 @@ dependency constraints are unchanged.
 
 Routine exact references such as stable `Microsoft.Extensions.*` packages other
 than `Microsoft.Extensions.DataIngestion*`, OpenTelemetry, and patch-level runtime
-packages generally record the last tested snapshot. They may be updated, but
-related packages should stay on compatible versions and every affected snapshot
-must continue to build without warnings.
+packages in custom projects generally record the last tested snapshot. They may
+be updated, but related packages should stay on compatible versions and every
+affected snapshot must continue to build without warnings. In template-based
+labs, these packages still follow the template-alignment default above unless
+there is a documented exception.
 
 Major updates are never routine in this repository. For example,
 `ModelContextProtocol` 1.x to 2.x, `Microsoft.OpenApi` 2.x to 3.x, or an Agent
@@ -101,6 +148,9 @@ code and teaching flow. Do not group unrelated major updates into one pull reque
 Use the [dependency update review skill](../../.github/skills/dependency-update-review/SKILL.md)
 to apply this checklist consistently to Dependabot and manual package updates.
 
+1. Determine whether the affected project follows a template baseline or is a
+   custom project. For template-based labs, compare against the selected template
+   and identify any documented exception before proposing an independent upgrade.
 1. Classify each update as routine, security override, compatibility boundary,
    coordinated set, or template baseline.
 1. Check the affected README for package commands and explanations. Update it when

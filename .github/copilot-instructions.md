@@ -27,6 +27,11 @@ selection with target-framework migration. See
 ## Working in this repository
 
 - Read the nearest part README before changing a lab or snapshot.
+- Read `docs/instructor/DEPENDENCY_POLICY.md` before changing or recommending
+  dependency versions. AI Web Chat and MCP labs generally follow their selected
+  template baselines; custom projects may upgrade independently within the
+  documented compatibility and validation constraints. Use the
+  `dependency-update-review` skill for dependency reviews and upgrades.
 - Prefer plain, direct, attendee-facing prose. Keep time estimates and the root
   schedule aligned when a part's length changes.
 - Follow the path-specific instructions in `.github/instructions/` for workshop
